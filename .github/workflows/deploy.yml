@@ -1,0 +1,87 @@
+# GitHub Actions workflow to build and deploy MkDocs site to GitHub Pages
+name: Deploy MkDocs to GitHub Pages
+
+# Trigger conditions for the workflow
+on:
+  # Run when code is pushed to the main branch
+  push:
+    branches:
+      - main
+  # Allow manual triggering from the GitHub Actions UI
+  workflow_dispatch:
+
+# Permissions required for GitHub Pages deployment
+permissions:
+  # Read access to checkout the repository
+  contents: read
+  # Write access to deploy to GitHub Pages
+  pages: write
+  # Required for OIDC token authentication with GitHub Pages
+  id-token: write
+
+# Prevent multiple deployments from running simultaneously
+concurrency:
+  group: "pages"
+  # Don't cancel in-progress deployments to avoid partial deploys
+  cancel-in-progress: false
+
+jobs:
+  # Build job: Compiles the MkDocs site into static HTML
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Step 1: Clone the repository to the runner
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install Python (required for MkDocs)
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Step 3: Cache pip packages to speed up subsequent builds
+      # The cache key is based on requirements.txt, so it invalidates when dependencies change
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      # Step 4: Install MkDocs and all required plugins/extensions
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Step 5: Build the static site from markdown files
+      # --strict flag ensures the build fails if there are any warnings
+      - name: Build MkDocs site
+        run: mkdocs build --strict
+
+      # Step 6: Configure GitHub Pages settings for the deployment
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      # Step 7: Package the built site as an artifact for the deploy job
+      # The 'site' folder is where MkDocs outputs the built HTML files
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  # Deploy job: Publishes the built site to GitHub Pages
+  deploy:
+    # Configure the deployment environment (shows up in GitHub UI)
+    environment:
+      name: github-pages
+      # The URL will be displayed in the GitHub Actions summary
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    # Only run after the build job completes successfully
+    needs: build
+    steps:
+      # Step 1: Deploy the artifact from the build job to GitHub Pages
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
