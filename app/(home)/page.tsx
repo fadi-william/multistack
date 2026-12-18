@@ -8,12 +8,12 @@ import { githubUrl } from '@/lib/shared';
 import { cn } from '@/lib/cn';
 
 const heroCode = [
-  { lang: 'java', code: 'static String greet(String name) {\n    return "Hello, " + name + "!";\n}\n\nSystem.out.println(greet("Fadi")); // Hello, Fadi!' },
-  { lang: 'kotlin', code: 'fun greet(name: String): String = "Hello, $name!"\n\nprintln(greet("Fadi")) // Hello, Fadi!' },
-  { lang: 'typescript', code: 'function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n\nconsole.log(greet("Fadi")); // Hello, Fadi!' },
-  { lang: 'dart', code: 'String greet(String name) => "Hello, $name!";\n\nprint(greet("Fadi")); // Hello, Fadi!' },
-  { lang: 'swift', code: 'func greet(_ name: String) -> String {\n    return "Hello, \\(name)!"\n}\n\nprint(greet("Fadi")) // Hello, Fadi!' },
-  { lang: 'python', code: 'def greet(name: str) -> str:\n    return f"Hello, {name}!"\n\nprint(greet("Fadi"))  # Hello, Fadi!' },
+  { lang: 'java', code: 'static String greet(String name) {\n    return "Hello, " + name + "!";\n}\n\nSystem.out.println(greet("Fadi"));\n// Hello, Fadi!' },
+  { lang: 'kotlin', code: 'fun greet(name: String): String =\n    "Hello, $name!"\n\nprintln(greet("Fadi"))\n// Hello, Fadi!' },
+  { lang: 'typescript', code: 'function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n\nconsole.log(greet("Fadi"));\n// Hello, Fadi!' },
+  { lang: 'dart', code: 'String greet(String name) =>\n    "Hello, $name!";\n\nprint(greet("Fadi"));\n// Hello, Fadi!' },
+  { lang: 'swift', code: 'func greet(_ name: String) -> String {\n    return "Hello, \\(name)!"\n}\n\nprint(greet("Fadi"))\n// Hello, Fadi!' },
+  { lang: 'python', code: 'def greet(name: str) -> str:\n    return f"Hello, {name}!"\n\nprint(greet("Fadi"))\n# Hello, Fadi!' },
 ] as const;
 
 const trackBlurbs: Record<string, string> = {
@@ -71,7 +71,7 @@ export default function HomePage() {
 
   return (
     <main className="flex-1">
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-16 sm:px-6 md:pt-24 lg:grid-cols-2 lg:gap-14">
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-12 sm:px-6 md:pt-24 md:pb-16 lg:grid-cols-2 lg:gap-14">
         <div className="min-w-0">
           <p className="inline-flex rounded-full bg-fd-primary/10 px-3 py-1.5 text-[13px] font-semibold text-fd-primary">
             Free reference · {languages.length} languages · {pageCount} topics
@@ -102,16 +102,18 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="min-w-0 rounded-2xl shadow-[0_30px_60px_-30px_rgba(49,20,110,0.45)] [&_.ms-codetab]:my-0">
-          <CodeTabs>
+        <div className="min-w-0">
+          <div className="rounded-xl shadow-[0_30px_60px_-30px_rgba(49,20,110,0.45)] [&_.ms-codetab]:my-0">
+            <CodeTabs>
             {heroCode.map(({ lang, code }) => (
               <CodeTab key={lang} lang={lang}>
                 <ServerCodeBlock code={code} lang={lang} codeblock={{ allowCopy: false }} />
               </CodeTab>
             ))}
-          </CodeTabs>
-          <p className="mt-3 text-center text-sm text-fd-muted-foreground">
-            Your language choice follows you across every page.
+            </CodeTabs>
+          </div>
+          <p className="mt-3 px-1 text-sm text-pretty text-fd-muted-foreground lg:text-center">
+            Pick a language once. Every page follows.
           </p>
         </div>
       </section>

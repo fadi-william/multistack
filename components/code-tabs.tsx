@@ -102,7 +102,7 @@ export function CodeTabs({ children }: { children: ReactNode }) {
         role="tablist"
         aria-label="Language"
         onKeyDown={onKeyDown}
-        className="ms-noscroll flex gap-1 overflow-x-auto border-b p-1.5"
+        className="ms-noscroll grid grid-cols-3 gap-1 border-b p-1.5 sm:flex sm:overflow-x-auto"
       >
         {ids.map((id) => {
           const selected = id === active;
@@ -117,10 +117,10 @@ export function CodeTabs({ children }: { children: ReactNode }) {
               tabIndex={selected ? 0 : -1}
               onClick={() => select(id)}
               className={cn(
-                'inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors',
+                'inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors sm:justify-start',
                 selected
                   ? 'bg-fd-primary/10 text-fd-primary'
-                  : 'text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground',
+                  : 'text-fd-muted-foreground hover:bg-fd-muted hover:text-fd-foreground',
               )}
             >
               <LangDot id={id} />
