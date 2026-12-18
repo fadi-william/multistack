@@ -1,0 +1,692 @@
+---
+title: "Visitor"
+description: "The Visitor design pattern helps you add new operations to objects without modifying their classes."
+---
+
+The Visitor design pattern helps you add new operations to objects without modifying their classes. Instead of embedding operations in the element classes, you define them in separate visitor objects. This keeps element classes focused on their data while visitors handle operations. As a result, you can add new operations by creating new visitors without changing the element hierarchy.
+
+## Key Concepts
+
+- Visitor: The interface that declares visit methods for each element type.
+- Concrete Visitor: The class that implements visit methods with specific operations.
+- Element: The interface that declares an accept method taking a visitor.
+- Concrete Element: The class that implements accept by calling the visitor's corresponding visit method.
+
+## Benefits
+
+- It allows adding new operations without modifying element classes.
+- It centralizes related operations in visitor classes, keeping element classes simple.
+
+## Example
+
+Let's make the Visitor pattern more concrete with a practical example. Imagine we have guitar parts (body, neck, strings) that need various maintenance operations (cleaning, tuning). By using the Visitor, we can add new maintenance operations without modifying the guitar part classes.
+
+The diagram below illustrates how the Visitor pattern is applied in our guitar maintenance scenario: guitar parts accept visitors, and each visitor (`CleaningVisitor`, `TuningVisitor`) performs its specific operation on each part type:
+
+<Mermaid chart={"classDiagram\n    class GuitarPart {\n        <<interface>>\n        +accept(GuitarPartVisitor)\n    }\n    class GuitarBody {\n        +accept(GuitarPartVisitor)\n        +getName() String\n    }\n    class GuitarNeck {\n        +accept(GuitarPartVisitor)\n        +getName() String\n    }\n    class GuitarStrings {\n        +accept(GuitarPartVisitor)\n        +getName() String\n    }\n    class GuitarPartVisitor {\n        <<interface>>\n        +visit(GuitarBody)\n        +visit(GuitarNeck)\n        +visit(GuitarStrings)\n    }\n    class CleaningVisitor {\n        +visit(GuitarBody)\n        +visit(GuitarNeck)\n        +visit(GuitarStrings)\n    }\n    class TuningVisitor {\n        +visit(GuitarBody)\n        +visit(GuitarNeck)\n        +visit(GuitarStrings)\n    }\n\n    GuitarPart <|.. GuitarBody\n    GuitarPart <|.. GuitarNeck\n    GuitarPart <|.. GuitarStrings\n    GuitarPartVisitor <|.. CleaningVisitor\n    GuitarPartVisitor <|.. TuningVisitor\n    GuitarPart ..> GuitarPartVisitor : accepts"} />
+
+Now, let's see how this pattern comes to life in code by implementing guitar maintenance visitors that operate on different guitar parts.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Element interface
+interface GuitarPart {
+    void accept(GuitarPartVisitor visitor);
+}
+
+// Concrete elements
+class GuitarBody implements GuitarPart {
+    @Override
+    public void accept(GuitarPartVisitor visitor) {
+        visitor.visit(this);
+    }
+
+    public String getName() {
+        return "Guitar Body";
+    }
+}
+
+class GuitarNeck implements GuitarPart {
+    @Override
+    public void accept(GuitarPartVisitor visitor) {
+        visitor.visit(this);
+    }
+
+    public String getName() {
+        return "Guitar Neck";
+    }
+}
+
+class GuitarStrings implements GuitarPart {
+    @Override
+    public void accept(GuitarPartVisitor visitor) {
+        visitor.visit(this);
+    }
+
+    public String getName() {
+        return "Guitar Strings";
+    }
+}
+
+// The Visitor interface
+interface GuitarPartVisitor {
+    void visit(GuitarBody body);
+    void visit(GuitarNeck neck);
+    void visit(GuitarStrings strings);
+}
+
+// Concrete visitors
+class CleaningVisitor implements GuitarPartVisitor {
+    @Override
+    public void visit(GuitarBody body) {
+        System.out.println("Cleaning " + body.getName());
+    }
+
+    @Override
+    public void visit(GuitarNeck neck) {
+        System.out.println("Cleaning " + neck.getName());
+    }
+
+    @Override
+    public void visit(GuitarStrings strings) {
+        System.out.println("Cleaning " + strings.getName());
+    }
+}
+
+class TuningVisitor implements GuitarPartVisitor {
+    @Override
+    public void visit(GuitarBody body) {
+        // No action for body
+    }
+
+    @Override
+    public void visit(GuitarNeck neck) {
+        // No action for neck
+    }
+
+    @Override
+    public void visit(GuitarStrings strings) {
+        System.out.println("Tuning " + strings.getName());
+    }
+}
+
+class RestringingVisitor implements GuitarPartVisitor {
+    @Override
+    public void visit(GuitarBody body) {
+        // No action for body
+    }
+
+    @Override
+    public void visit(GuitarNeck neck) {
+        // No action for neck
+    }
+
+    @Override
+    public void visit(GuitarStrings strings) {
+        System.out.println("Restringing " + strings.getName());
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        GuitarPart body = new GuitarBody();
+        GuitarPart neck = new GuitarNeck();
+        GuitarPart strings = new GuitarStrings();
+
+        GuitarPartVisitor cleaningVisitor = new CleaningVisitor();
+        GuitarPartVisitor tuningVisitor = new TuningVisitor();
+        GuitarPartVisitor restringingVisitor = new RestringingVisitor();
+
+        body.accept(cleaningVisitor);
+        neck.accept(cleaningVisitor);
+        strings.accept(cleaningVisitor);
+
+        strings.accept(tuningVisitor);
+        strings.accept(restringingVisitor);
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Element interface
+interface GuitarPart {
+    fun accept(visitor: GuitarPartVisitor)
+}
+
+// Concrete elements
+class GuitarBody : GuitarPart {
+    override fun accept(visitor: GuitarPartVisitor) {
+        visitor.visit(this)
+    }
+
+    fun getName(): String {
+        return "Guitar Body"
+    }
+}
+
+class GuitarNeck : GuitarPart {
+    override fun accept(visitor: GuitarPartVisitor) {
+        visitor.visit(this)
+    }
+
+    fun getName(): String {
+        return "Guitar Neck"
+    }
+}
+
+class GuitarStrings : GuitarPart {
+    override fun accept(visitor: GuitarPartVisitor) {
+        visitor.visit(this)
+    }
+
+    fun getName(): String {
+        return "Guitar Strings"
+    }
+}
+
+// The Visitor interface
+interface GuitarPartVisitor {
+    fun visit(body: GuitarBody)
+    fun visit(neck: GuitarNeck)
+    fun visit(strings: GuitarStrings)
+}
+
+// Concrete visitors
+class CleaningVisitor : GuitarPartVisitor {
+    override fun visit(body: GuitarBody) {
+        println("Cleaning ${body.getName()}")
+    }
+
+    override fun visit(neck: GuitarNeck) {
+        println("Cleaning ${neck.getName()}")
+    }
+
+    override fun visit(strings: GuitarStrings) {
+        println("Cleaning ${strings.getName()}")
+    }
+}
+
+class TuningVisitor : GuitarPartVisitor {
+    override fun visit(body: GuitarBody) {
+        // No action for body
+    }
+
+    override fun visit(neck: GuitarNeck) {
+        // No action for neck
+    }
+
+    override fun visit(strings: GuitarStrings) {
+        println("Tuning ${strings.getName()}")
+    }
+}
+
+class RestringingVisitor : GuitarPartVisitor {
+    override fun visit(body: GuitarBody) {
+        // No action for body
+    }
+
+    override fun visit(neck: GuitarNeck) {
+        // No action for neck
+    }
+
+    override fun visit(strings: GuitarStrings) {
+        println("Restringing ${strings.getName()}")
+    }
+}
+
+// Client
+fun main() {
+    val body = GuitarBody()
+    val neck = GuitarNeck()
+    val strings = GuitarStrings()
+
+    val cleaningVisitor = CleaningVisitor()
+    val tuningVisitor = TuningVisitor()
+    val restringingVisitor = RestringingVisitor()
+
+    body.accept(cleaningVisitor)
+    neck.accept(cleaningVisitor)
+    strings.accept(cleaningVisitor)
+
+    strings.accept(tuningVisitor)
+    strings.accept(restringingVisitor)
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Element interface
+interface GuitarPart {
+    accept(visitor: GuitarPartVisitor): void;
+}
+
+// Concrete elements
+class GuitarBody implements GuitarPart {
+    accept(visitor: GuitarPartVisitor): void {
+        visitor.visit(this);
+    }
+
+    getName(): string {
+        return "Guitar Body";
+    }
+}
+
+class GuitarNeck implements GuitarPart {
+    accept(visitor: GuitarPartVisitor): void {
+        visitor.visit(this);
+    }
+
+    getName(): string {
+        return "Guitar Neck";
+    }
+}
+
+class GuitarStrings implements GuitarPart {
+    accept(visitor: GuitarPartVisitor): void {
+        visitor.visit(this);
+    }
+
+    getName(): string {
+        return "Guitar Strings";
+    }
+}
+
+// The Visitor interface
+interface GuitarPartVisitor {
+    visit(body: GuitarBody): void;
+    visit(neck: GuitarNeck): void;
+    visit(strings: GuitarStrings): void;
+}
+
+// Concrete visitors
+class CleaningVisitor implements GuitarPartVisitor {
+    visit(body: GuitarBody): void {
+        console.log("Cleaning " + body.getName());
+    }
+
+    visit(neck: GuitarNeck): void {
+        console.log("Cleaning " + neck.getName());
+    }
+
+    visit(strings: GuitarStrings): void {
+        console.log("Cleaning " + strings.getName());
+    }
+}
+
+class TuningVisitor implements GuitarPartVisitor {
+    visit(body: GuitarBody): void {
+        // No action for body
+    }
+
+    visit(neck: GuitarNeck): void {
+        // No action for neck
+    }
+
+    visit(strings: GuitarStrings): void {
+        console.log("Tuning " + strings.getName());
+    }
+}
+
+class RestringingVisitor implements GuitarPartVisitor {
+    visit(body: GuitarBody): void {
+        // No action for body
+    }
+
+    visit(neck: GuitarNeck): void {
+        // No action for neck
+    }
+
+    visit(strings: GuitarStrings): void {
+        console.log("Restringing " + strings.getName());
+    }
+}
+
+// Client
+const body = new GuitarBody();
+const neck = new GuitarNeck();
+const strings = new GuitarStrings();
+
+const cleaningVisitor = new CleaningVisitor();
+const tuningVisitor = new TuningVisitor();
+const restringingVisitor = new RestringingVisitor();
+
+body.accept(cleaningVisitor);
+neck.accept(cleaningVisitor);
+strings.accept(cleaningVisitor);
+
+strings.accept(tuningVisitor);
+strings.accept(restringingVisitor);
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Element interface
+abstract class GuitarPart {
+    void accept(GuitarPartVisitor visitor);
+}
+
+// Concrete elements
+class GuitarBody implements GuitarPart {
+    @override
+    void accept(GuitarPartVisitor visitor) {
+        visitor.visit(this);
+    }
+
+    String getName() {
+        return "Guitar Body";
+    }
+}
+
+class GuitarNeck implements GuitarPart {
+    @override
+    void accept(GuitarPartVisitor visitor) {
+        visitor.visit(this);
+    }
+
+    String getName() {
+        return "Guitar Neck";
+    }
+}
+
+class GuitarStrings implements GuitarPart {
+    @override
+    void accept(GuitarPartVisitor visitor) {
+        visitor.visit(this);
+    }
+
+    String getName() {
+        return "Guitar Strings";
+    }
+}
+
+// The Visitor interface
+abstract class GuitarPartVisitor {
+    void visit(GuitarBody body);
+    void visit(GuitarNeck neck);
+    void visit(GuitarStrings strings);
+}
+
+// Concrete visitors
+class CleaningVisitor implements GuitarPartVisitor {
+    @override
+    void visit(GuitarBody body) {
+        print("Cleaning ${body.getName()}");
+    }
+
+    @override
+    void visit(GuitarNeck neck) {
+        print("Cleaning ${neck.getName()}");
+    }
+
+    @override
+    void visit(GuitarStrings strings) {
+        print("Cleaning ${strings.getName()}");
+    }
+}
+
+class TuningVisitor implements GuitarPartVisitor {
+    @override
+    void visit(GuitarBody body) {
+        // No action for body
+    }
+
+    @override
+    void visit(GuitarNeck neck) {
+        // No action for neck
+    }
+
+    @override
+    void visit(GuitarStrings strings) {
+        print("Tuning ${strings.getName()}");
+    }
+}
+
+class RestringingVisitor implements GuitarPartVisitor {
+    @override
+    void visit(GuitarBody body) {
+        // No action for body
+    }
+
+    @override
+    void visit(GuitarNeck neck) {
+        // No action for neck
+    }
+
+    @override
+    void visit(GuitarStrings strings) {
+        print("Restringing ${strings.getName()}");
+    }
+}
+
+// Client
+void main() {
+    GuitarPart body = GuitarBody();
+    GuitarPart neck = GuitarNeck();
+    GuitarPart strings = GuitarStrings();
+
+    GuitarPartVisitor cleaningVisitor = CleaningVisitor();
+    GuitarPartVisitor tuningVisitor = TuningVisitor();
+    GuitarPartVisitor restringingVisitor = RestringingVisitor();
+
+    body.accept(cleaningVisitor);
+    neck.accept(cleaningVisitor);
+    strings.accept(cleaningVisitor);
+
+    strings.accept(tuningVisitor);
+    strings.accept(restringingVisitor);
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Element protocol
+protocol GuitarPart {
+    func accept(visitor: GuitarPartVisitor)
+}
+
+// Concrete elements
+class GuitarBody: GuitarPart {
+    func accept(visitor: GuitarPartVisitor) {
+        visitor.visit(body: self)
+    }
+
+    func getName() -> String {
+        return "Guitar Body"
+    }
+}
+
+class GuitarNeck: GuitarPart {
+    func accept(visitor: GuitarPartVisitor) {
+        visitor.visit(neck: self)
+    }
+
+    func getName() -> String {
+        return "Guitar Neck"
+    }
+}
+
+class GuitarStrings: GuitarPart {
+    func accept(visitor: GuitarPartVisitor) {
+        visitor.visit(strings: self)
+    }
+
+    func getName() -> String {
+        return "Guitar Strings"
+    }
+}
+
+// The Visitor protocol
+protocol GuitarPartVisitor {
+    func visit(body: GuitarBody)
+    func visit(neck: GuitarNeck)
+    func visit(strings: GuitarStrings)
+}
+
+// Concrete visitors
+class CleaningVisitor: GuitarPartVisitor {
+    func visit(body: GuitarBody) {
+        print("Cleaning \(body.getName())")
+    }
+
+    func visit(neck: GuitarNeck) {
+        print("Cleaning \(neck.getName())")
+    }
+
+    func visit(strings: GuitarStrings) {
+        print("Cleaning \(strings.getName())")
+    }
+}
+
+class TuningVisitor: GuitarPartVisitor {
+    func visit(body: GuitarBody) {
+        // No action for body
+    }
+
+    func visit(neck: GuitarNeck) {
+        // No action for neck
+    }
+
+    func visit(strings: GuitarStrings) {
+        print("Tuning \(strings.getName())")
+    }
+}
+
+class RestringingVisitor: GuitarPartVisitor {
+    func visit(body: GuitarBody) {
+        // No action for body
+    }
+
+    func visit(neck: GuitarNeck) {
+        // No action for neck
+    }
+
+    func visit(strings: GuitarStrings) {
+        print("Restringing \(strings.getName())")
+    }
+}
+
+// Client
+let body = GuitarBody()
+let neck = GuitarNeck()
+let strings = GuitarStrings()
+
+let cleaningVisitor = CleaningVisitor()
+let tuningVisitor = TuningVisitor()
+let restringingVisitor = RestringingVisitor()
+
+body.accept(visitor: cleaningVisitor)
+neck.accept(visitor: cleaningVisitor)
+strings.accept(visitor: cleaningVisitor)
+
+strings.accept(visitor: tuningVisitor)
+strings.accept(visitor: restringingVisitor)
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Element interface
+class GuitarPart:
+    def accept(self, visitor):
+        pass
+
+# Concrete elements
+class GuitarBody(GuitarPart):
+    def accept(self, visitor):
+        visitor.visit_body(self)
+
+    def get_name(self):
+        return "Guitar Body"
+
+class GuitarNeck(GuitarPart):
+    def accept(self, visitor):
+        visitor.visit_neck(self)
+
+    def get_name(self):
+        return "Guitar Neck"
+
+class GuitarStrings(GuitarPart):
+    def accept(self, visitor):
+        visitor.visit_strings(self)
+
+    def get_name(self):
+        return "Guitar Strings"
+
+# The Visitor interface
+class GuitarPartVisitor:
+    def visit_body(self, body):
+        pass
+
+    def visit_neck(self, neck):
+        pass
+
+    def visit_strings(self, strings):
+        pass
+
+# Concrete visitors
+class CleaningVisitor(GuitarPartVisitor):
+    def visit_body(self, body):
+        print(f"Cleaning {body.get_name()}")
+
+    def visit_neck(self, neck):
+        print(f"Cleaning {neck.get_name()}")
+
+    def visit_strings(self, strings):
+        print(f"Cleaning {strings.get_name()}")
+
+class TuningVisitor(GuitarPartVisitor):
+    def visit_body(self, body):
+        pass  # No action for body
+
+    def visit_neck(self, neck):
+        pass  # No action for neck
+
+    def visit_strings(self, strings):
+        print(f"Tuning {strings.get_name()}")
+
+class RestringingVisitor(GuitarPartVisitor):
+    def visit_body(self, body):
+        pass  # No action for body
+
+    def visit_neck(self, neck):
+        pass  # No action for neck
+
+    def visit_strings(self, strings):
+        print(f"Restringing {strings.get_name()}")
+
+# Client
+body = GuitarBody()
+neck = GuitarNeck()
+strings = GuitarStrings()
+
+cleaning_visitor = CleaningVisitor()
+tuning_visitor = TuningVisitor()
+restringing_visitor = RestringingVisitor()
+
+body.accept(cleaning_visitor)
+neck.accept(cleaning_visitor)
+strings.accept(cleaning_visitor)
+
+strings.accept(tuning_visitor)
+strings.accept(restringing_visitor)
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Visitor pattern allows you to add new operations to objects without modifying their classes by separating the algorithm from the object structure.

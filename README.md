@@ -35,7 +35,7 @@ npm run types:check
 
 ## Writing content
 
-Pages live in `content/docs/<track>/<page>.mdx`; each track's `meta.json` sets its title and page order.
+Pages live in `content/docs/<track>/<page>.mdx`. A track can group pages in a subfolder with an `index.mdx` overview, as Design Patterns does (`design-patterns/creational/singleton.mdx`). Each folder's `meta.json` sets its title and page order.
 
 Show the same code in several languages with `<CodeTabs>`. Leave a blank line around the code fence:
 

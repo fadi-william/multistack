@@ -1,0 +1,12 @@
+{
+  "title": "Structural",
+  "pages": [
+    "adapter",
+    "bridge",
+    "composite",
+    "decorator",
+    "facade",
+    "flyweight",
+    "proxy"
+  ]
+}

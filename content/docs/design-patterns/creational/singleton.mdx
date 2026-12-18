@@ -1,0 +1,207 @@
+---
+title: "Singleton"
+description: "The Singleton design pattern helps you ensure a class has only one instance while providing a global point of access to it."
+---
+
+The Singleton design pattern helps you ensure a class has only one instance while providing a global point of access to it. Instead of allowing multiple instances to be created, you restrict instantiation through a private constructor and expose a static method to retrieve the single instance. This keeps instance management centralized and controlled. As a result, you can coordinate actions across the system through a single shared object, avoiding conflicts from multiple instances.
+
+## Key Concepts
+
+- Singleton: The class that restricts instantiation to a single instance and provides a global access point.
+
+## Benefits
+
+- It provides controlled access to a single instance throughout the application.
+- It reduces memory footprint by preventing duplicate instances.
+
+## Example
+
+Let's make the Singleton pattern more concrete with a practical example. Imagine we have a guitar factory that should only exist as one instance throughout the application. By using the Singleton, we ensure that all guitar creation requests go through the same factory instance, maintaining consistency and avoiding resource duplication.
+
+The diagram below illustrates how the Singleton pattern is applied in our guitar factory scenario: the `GuitarFactory` has a private constructor to prevent direct instantiation and a static `getInstance()` method that returns the single instance:
+
+<Mermaid chart={"classDiagram\n    class GuitarFactory {\n        -instance: GuitarFactory$\n        -GuitarFactory()\n        +getInstance()$ GuitarFactory\n        +createGuitar(String) Guitar\n    }\n\n    note for GuitarFactory \"Private constructor prevents direct instantiation. Static getInstance() provides global access point.\""} />
+
+Now, let's see how this pattern comes to life in code by implementing a guitar factory that ensures only one instance exists throughout the application.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Singleton class
+class GuitarFactory {
+    private static GuitarFactory instance;
+
+    private GuitarFactory() {}
+
+    public static GuitarFactory getInstance() {
+        if (instance == null) {
+            instance = new GuitarFactory();
+        }
+        return instance;
+    }
+
+    public Guitar createGuitar(String type) {
+        if (type.equals("Electric")) {
+            return new ElectricGuitar();
+        } else {
+            return new AcousticGuitar();
+        }
+    }
+}
+
+// Client code
+public class Main {
+    public static void main(String[] args) {
+        GuitarFactory factory = GuitarFactory.getInstance();
+        Guitar guitar = factory.createGuitar("Electric");
+        System.out.println(guitar); // Output: Electric Guitar
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Singleton class
+object GuitarFactory {
+    fun createGuitar(type: String): Guitar {
+        return if (type == "Electric") {
+            ElectricGuitar()
+        } else {
+            AcousticGuitar()
+        }
+    }
+}
+
+// Client code
+fun main() {
+    val guitar = GuitarFactory.createGuitar("Electric")
+    println(guitar) // Output: Electric Guitar
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Singleton class
+class GuitarFactory {
+    private static instance: GuitarFactory;
+
+    private constructor() {}
+
+    public static getInstance(): GuitarFactory {
+        if (!GuitarFactory.instance) {
+            GuitarFactory.instance = new GuitarFactory();
+        }
+        return GuitarFactory.instance;
+    }
+
+    public createGuitar(type: string): Guitar {
+        if (type === "Electric") {
+            return new ElectricGuitar();
+        } else {
+            return new AcousticGuitar();
+        }
+    }
+}
+
+// Client code
+const factory = GuitarFactory.getInstance();
+const guitar = factory.createGuitar("Electric");
+console.log(guitar); // Output: Electric Guitar
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Singleton class
+class GuitarFactory {
+    static final GuitarFactory _instance = GuitarFactory._internal();
+
+    factory GuitarFactory() {
+        return _instance;
+    }
+
+    GuitarFactory._internal();
+
+    Guitar createGuitar(String type) {
+        if (type == "Electric") {
+            return ElectricGuitar();
+        } else {
+            return AcousticGuitar();
+        }
+    }
+}
+
+// Client code
+void main() {
+    GuitarFactory factory = GuitarFactory();
+    Guitar guitar = factory.createGuitar("Electric");
+    print(guitar); // Output: Electric Guitar
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Singleton class
+class GuitarFactory {
+    static let shared = GuitarFactory()
+
+    private init() {}
+
+    func createGuitar(type: String) -> Guitar {
+        if type == "Electric" {
+            return ElectricGuitar()
+        } else {
+            return AcousticGuitar()
+        }
+    }
+}
+
+// Client code
+let factory = GuitarFactory.shared
+let guitar = factory.createGuitar(type: "Electric")
+print(guitar) // Output: Electric Guitar
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Singleton class
+class Guitar:
+    def __init__(self, type):
+        self.type = type
+
+    def __str__(self):
+        return f"{self.type} Guitar"
+
+class GuitarFactory:
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super(GuitarFactory, cls).__new__(cls)
+        return cls._instance
+
+    def create_guitar(self, type):
+        return Guitar(type)
+
+# Client code
+factory = GuitarFactory()
+guitar = factory.create_guitar("Electric")
+print(guitar)  # Output: Electric Guitar
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Singleton design pattern ensures that a class has only one instance and provides a global point of access to it. This pattern is particularly useful when exactly one object is needed to coordinate actions across the system, such as managing shared resources or configurations.

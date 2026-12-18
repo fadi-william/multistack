@@ -1,0 +1,10 @@
+{
+  "title": "Creational",
+  "pages": [
+    "factory-method",
+    "abstract-factory",
+    "builder",
+    "prototype",
+    "singleton"
+  ]
+}

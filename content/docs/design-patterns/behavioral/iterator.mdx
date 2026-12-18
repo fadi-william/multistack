@@ -1,0 +1,381 @@
+---
+title: "Iterator"
+description: "The Iterator design pattern helps you access elements of a collection sequentially without exposing its underlying representation."
+---
+
+The Iterator design pattern helps you access elements of a collection sequentially without exposing its underlying representation. Instead of embedding traversal logic in the collection, you extract it into a separate iterator object. This keeps the collection's interface clean and allows multiple traversal methods. As a result, you can iterate over different data structures using a uniform interface.
+
+## Key Concepts
+
+- Iterator: The interface that defines methods for accessing and traversing elements.
+- Concrete Iterator: The class that implements the Iterator interface and tracks the current position.
+- Aggregate: The interface that defines a method for creating an Iterator.
+- Concrete Aggregate: The class that implements the Aggregate interface and returns a Concrete Iterator.
+
+## Benefits
+
+- It simplifies the collection interface by extracting traversal logic.
+- It supports multiple simultaneous traversals on the same collection.
+
+## Example
+
+Let's make the Iterator pattern more concrete with a practical example. Imagine we have a collection of guitar pedals that we want to traverse. By using the Iterator, we can access each pedal sequentially without knowing how the collection stores them internally.
+
+The diagram below illustrates how the Iterator pattern is applied in our pedals scenario: the `GuitarPedalCollection` creates a `PedalIterator` that provides sequential access to pedals through a standard interface:
+
+<Mermaid chart={"classDiagram\n    class Iterator~T~ {\n        <<interface>>\n        +hasNext() boolean\n        +next() T\n    }\n    class PedalIterator {\n        -pedals: String[]\n        -position: int\n        +hasNext() boolean\n        +next() String\n    }\n    class PedalCollection {\n        <<interface>>\n        +createIterator() Iterator~String~\n    }\n    class GuitarPedalCollection {\n        -pedals: String[]\n        +createIterator() Iterator~String~\n    }\n\n    Iterator <|.. PedalIterator\n    PedalCollection <|.. GuitarPedalCollection\n    PedalCollection ..> Iterator : creates\n    GuitarPedalCollection ..> PedalIterator : creates"} />
+
+Now, let's see how this pattern comes to life in code by implementing an iterator for a guitar pedal collection.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Iterator interface
+interface Iterator<T> {
+    boolean hasNext();
+    T next();
+}
+
+// The Aggregate interface
+interface PedalCollection {
+    Iterator<String> createIterator();
+}
+
+// The Concrete Iterator
+class PedalIterator implements Iterator<String> {
+    private String[] pedals;
+    private int position;
+
+    public PedalIterator(String[] pedals) {
+        this.pedals = pedals;
+        this.position = 0;
+    }
+
+    @Override
+    public boolean hasNext() {
+        return position < pedals.length;
+    }
+
+    @Override
+    public String next() {
+        if (hasNext()) {
+            return pedals[position++];
+        }
+        return null;
+    }
+}
+
+// The Concrete Aggregate
+class GuitarPedalCollection implements PedalCollection {
+    private String[] pedals;
+
+    public GuitarPedalCollection(String[] pedals) {
+        this.pedals = pedals;
+    }
+
+    @Override
+    public Iterator<String> createIterator() {
+        return new PedalIterator(pedals);
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        String[] pedals = {"Overdrive", "Delay", "Chorus"};
+        GuitarPedalCollection pedalCollection = new GuitarPedalCollection(pedals);
+        Iterator<String> iterator = pedalCollection.createIterator();
+
+        while (iterator.hasNext()) {
+            System.out.println("Pedal: " + iterator.next());
+        }
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Iterator interface
+interface Iterator<T> {
+    fun hasNext(): Boolean
+    fun next(): T?
+}
+
+// The Aggregate interface
+interface PedalCollection {
+    fun createIterator(): Iterator<String>
+}
+
+// The Concrete Iterator
+class PedalIterator(private val pedals: Array<String>) : Iterator<String> {
+    private var position: Int = 0
+
+    override fun hasNext(): Boolean {
+        return position < pedals.size
+    }
+
+    override fun next(): String? {
+        if (hasNext()) {
+            return pedals[position++]
+        }
+        return null
+    }
+}
+
+// The Concrete Aggregate
+class GuitarPedalCollection(private val pedals: Array<String>) : PedalCollection {
+    override fun createIterator(): Iterator<String> {
+        return PedalIterator(pedals)
+    }
+}
+
+// Client
+fun main() {
+    val pedals = arrayOf("Overdrive", "Delay", "Chorus")
+    val pedalCollection = GuitarPedalCollection(pedals)
+    val iterator = pedalCollection.createIterator()
+
+    while (iterator.hasNext()) {
+        println("Pedal: ${iterator.next()}")
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Iterator interface
+interface Iterator<T> {
+    hasNext(): boolean;
+    next(): T | null;
+}
+
+// The Aggregate interface
+interface PedalCollection {
+    createIterator(): Iterator<string>;
+}
+
+// The Concrete Iterator
+class PedalIterator implements Iterator<string> {
+    private pedals: string[];
+    private position: number = 0;
+
+    constructor(pedals: string[]) {
+        this.pedals = pedals;
+    }
+
+    hasNext(): boolean {
+        return this.position < this.pedals.length;
+    }
+
+    next(): string | null {
+        if (this.hasNext()) {
+            return this.pedals[this.position++];
+        }
+        return null;
+    }
+}
+
+// The Concrete Aggregate
+class GuitarPedalCollection implements PedalCollection {
+    private pedals: string[];
+
+    constructor(pedals: string[]) {
+        this.pedals = pedals;
+    }
+
+    createIterator(): Iterator<string> {
+        return new PedalIterator(this.pedals);
+    }
+}
+
+// Client
+function main() {
+    const pedals: string[] = ["Overdrive", "Delay", "Chorus"];
+    const pedalCollection: GuitarPedalCollection = new GuitarPedalCollection(pedals);
+    const iterator: Iterator<string> = pedalCollection.createIterator();
+
+    while (iterator.hasNext()) {
+        console.log("Pedal: " + iterator.next());
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Iterator interface
+abstract class Iterator<T> {
+  bool hasNext();
+  T? next();
+}
+
+// The Aggregate interface
+abstract class PedalCollection {
+  Iterator<String> createIterator();
+}
+
+// The Concrete Iterator
+class PedalIterator implements Iterator<String> {
+  final List<String> pedals;
+  int position = 0;
+
+  PedalIterator(this.pedals);
+
+  @override
+  bool hasNext() {
+    return position < pedals.length;
+  }
+
+  @override
+  String? next() {
+    if (hasNext()) {
+      return pedals[position++];
+    }
+    return null;
+  }
+}
+
+// The Concrete Aggregate
+class GuitarPedalCollection implements PedalCollection {
+  final List<String> pedals;
+
+  GuitarPedalCollection(this.pedals);
+
+  @override
+  Iterator<String> createIterator() {
+    return PedalIterator(pedals);
+  }
+}
+
+// Client
+void main() {
+  List<String> pedals = ["Overdrive", "Delay", "Chorus"];
+  GuitarPedalCollection pedalCollection = GuitarPedalCollection(pedals);
+  Iterator<String> iterator = pedalCollection.createIterator();
+
+  while (iterator.hasNext()) {
+    print("Pedal: ${iterator.next()}");
+  }
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Iterator protocol
+protocol IteratorProtocol {
+    associatedtype Element
+    mutating func next() -> Element?
+}
+
+// The Aggregate protocol
+protocol PedalCollection {
+    associatedtype Iterator: IteratorProtocol
+    func makeIterator() -> Iterator
+}
+
+// The Concrete Iterator
+struct PedalIterator: IteratorProtocol {
+    private let pedals: [String]
+    private var current = 0
+
+    init(pedals: [String]) {
+        self.pedals = pedals
+    }
+
+    mutating func next() -> String? {
+        guard current < pedals.count else {
+            return nil
+        }
+        let pedal = pedals[current]
+        current += 1
+        return pedal
+    }
+}
+
+// The Concrete Aggregate
+struct GuitarPedalCollection: PedalCollection {
+    private let pedals: [String]
+
+    init(pedals: [String]) {
+        self.pedals = pedals
+    }
+
+    func makeIterator() -> PedalIterator {
+        return PedalIterator(pedals: pedals)
+    }
+}
+
+// Client
+let pedals = ["Overdrive", "Delay", "Chorus"]
+let pedalCollection = GuitarPedalCollection(pedals: pedals)
+var iterator = pedalCollection.makeIterator()
+
+while let pedal = iterator.next() {
+    print("Pedal: \(pedal)")
+}
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Iterator interface
+class Iterator:
+    def has_next(self):
+        pass
+
+    def next(self):
+        pass
+
+# The Aggregate interface
+class PedalCollection:
+    def create_iterator(self):
+        pass
+
+# The Concrete Iterator
+class PedalIterator(Iterator):
+    def __init__(self, pedals):
+        self.pedals = pedals
+        self.position = 0
+
+    def has_next(self):
+        return self.position < len(self.pedals)
+
+    def next(self):
+        if self.has_next():
+            pedal = self.pedals[self.position]
+            self.position += 1
+            return pedal
+        return None
+
+# The Concrete Aggregate
+class GuitarPedalCollection(PedalCollection):
+    def __init__(self, pedals):
+        self.pedals = pedals
+
+    def create_iterator(self):
+        return PedalIterator(self.pedals)
+
+# Client
+pedals = ["Overdrive", "Delay", "Chorus"]
+pedal_collection = GuitarPedalCollection(pedals)
+iterator = pedal_collection.create_iterator()
+
+while iterator.has_next():
+    print("Pedal:", iterator.next())
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Iterator pattern provides a way to access the elements of an aggregate object sequentially without exposing its underlying representation. It simplifies the aggregate interface, supports different ways to traverse an aggregate, and allows multiple traversals to be pending on the same aggregate.

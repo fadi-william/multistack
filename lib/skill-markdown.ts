@@ -29,7 +29,17 @@ export function toSkillMarkdown(source: string): string {
       out.push('```mermaid', JSON.parse(mermaid[1]) as string, '```');
       continue;
     }
-    if (line === '<CodeTabs>' || line === '</CodeTabs>') continue;
+    if (line === '<CodeTabs>' || line === '</CodeTabs>' || line === '<Cards>' || line === '</Cards>') continue;
+    const card = /^\s*<Card\s+(.*?)\s*\/>$/.exec(line);
+    if (card) {
+      const attr = (key: string) => new RegExp(`${key}=("(?:[^"\\\\]|\\\\.)*")`).exec(card[1])?.[1];
+      const title = attr('title');
+      const description = attr('description');
+      if (title) {
+        out.push(`- **${JSON.parse(title) as string}**${description ? `: ${JSON.parse(description) as string}` : ''}`);
+      }
+      continue;
+    }
     const tab = /^<CodeTab lang="(\w+)">$/.exec(line);
     if (tab) {
       out.push(`<!--lang:${tab[1]}-->`, `**${getLanguage(tab[1])?.label ?? tab[1]}**`);

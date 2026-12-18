@@ -1,0 +1,571 @@
+---
+title: "State"
+description: "The State design pattern helps you allow an object to alter its behavior when its internal state changes."
+---
+
+The State design pattern helps you allow an object to alter its behavior when its internal state changes. Instead of using conditional statements to handle different states, you encapsulate state-specific behavior in separate state objects. This keeps state logic organized and makes transitions explicit. As a result, the object appears to change its class when its state changes, and adding new states doesn't require modifying existing code.
+
+## Key Concepts
+
+- Context: The object that maintains a reference to the current state and delegates behavior to it.
+- State: The interface that defines behavior associated with a particular state.
+- Concrete States: The classes that implement state-specific behavior.
+
+## Benefits
+
+- It organizes state-specific behavior into separate classes.
+- It makes state transitions explicit and easier to understand.
+
+## Example
+
+Let's make the State pattern more concrete with a practical example. Imagine we have a guitar amplifier that can be in different states: On, Off, or Standby. By using the State pattern, each state handles its own behavior and transitions to other states.
+
+The diagram below illustrates how the State pattern is applied in our amplifier scenario: the `Amplifier` delegates operations to the current `AmplifierState`, and each concrete state (`OnState`, `OffState`, `StandbyState`) handles transitions:
+
+<Mermaid chart={"classDiagram\n    class AmplifierState {\n        <<interface>>\n        +powerOn(Amplifier)\n        +powerOff(Amplifier)\n        +standby(Amplifier)\n    }\n    class OnState {\n        +powerOn(Amplifier)\n        +powerOff(Amplifier)\n        +standby(Amplifier)\n    }\n    class OffState {\n        +powerOn(Amplifier)\n        +powerOff(Amplifier)\n        +standby(Amplifier)\n    }\n    class StandbyState {\n        +powerOn(Amplifier)\n        +powerOff(Amplifier)\n        +standby(Amplifier)\n    }\n    class Amplifier {\n        -state: AmplifierState\n        +setState(AmplifierState)\n        +powerOn()\n        +powerOff()\n        +standby()\n    }\n\n    AmplifierState <|.. OnState\n    AmplifierState <|.. OffState\n    AmplifierState <|.. StandbyState\n    Amplifier o-- AmplifierState"} />
+
+Now, let's see how this pattern comes to life in code by implementing an amplifier with different power states.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The State interface
+interface AmplifierState {
+    void powerOn(Amplifier amplifier);
+    void powerOff(Amplifier amplifier);
+    void standby(Amplifier amplifier);
+}
+
+// The Concrete states
+class OnState implements AmplifierState {
+    @Override
+    public void powerOn(Amplifier amplifier) {
+        System.out.println("Amplifier is already ON.");
+    }
+
+    @Override
+    public void powerOff(Amplifier amplifier) {
+        System.out.println("Turning amplifier OFF.");
+        amplifier.setState(new OffState());
+    }
+
+    @Override
+    public void standby(Amplifier amplifier) {
+        System.out.println("Switching to Standby mode.");
+        amplifier.setState(new StandbyState());
+    }
+}
+
+class OffState implements AmplifierState {
+    @Override
+    public void powerOn(Amplifier amplifier) {
+        System.out.println("Turning amplifier ON.");
+        amplifier.setState(new OnState());
+    }
+
+    @Override
+    public void powerOff(Amplifier amplifier) {
+        System.out.println("Amplifier is already OFF.");
+    }
+
+    @Override
+    public void standby(Amplifier amplifier) {
+        System.out.println("Cannot switch to Standby mode when OFF.");
+    }
+}
+
+class StandbyState implements AmplifierState {
+    @Override
+    public void powerOn(Amplifier amplifier) {
+        System.out.println("Turning amplifier ON from Standby.");
+        amplifier.setState(new OnState());
+    }
+
+    @Override
+    public void powerOff(Amplifier amplifier) {
+        System.out.println("Turning amplifier OFF.");
+        amplifier.setState(new OffState());
+    }
+
+    @Override
+    public void standby(Amplifier amplifier) {
+        System.out.println("Amplifier is already in Standby mode.");
+    }
+}
+
+// The Context
+class Amplifier {
+    private AmplifierState state;
+
+    public Amplifier() {
+        this.state = new OffState(); // Initial state
+    }
+
+    public void setState(AmplifierState state) {
+        this.state = state;
+    }
+
+    public void powerOn() {
+        state.powerOn(this);
+    }
+
+    public void powerOff() {
+        state.powerOff(this);
+    }
+
+    public void standby() {
+        state.standby(this);
+    }
+
+    public static void main(String[] args) {
+        Amplifier amplifier = new Amplifier();
+
+        amplifier.powerOn();
+        amplifier.standby();
+        amplifier.powerOff();
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The State interface
+interface AmplifierState {
+    fun powerOn(amplifier: Amplifier)
+    fun powerOff(amplifier: Amplifier)
+    fun standby(amplifier: Amplifier)
+}
+
+// The Concrete states
+class OnState : AmplifierState {
+    override fun powerOn(amplifier: Amplifier) {
+        println("Amplifier is already ON.")
+    }
+
+    override fun powerOff(amplifier: Amplifier) {
+        println("Turning amplifier OFF.")
+        amplifier.state = OffState()
+    }
+
+    override fun standby(amplifier: Amplifier) {
+        println("Switching to Standby mode.")
+        amplifier.state = StandbyState()
+    }
+}
+
+class OffState : AmplifierState {
+    override fun powerOn(amplifier: Amplifier) {
+        println("Turning amplifier ON.")
+        amplifier.state = OnState()
+    }
+
+    override fun powerOff(amplifier: Amplifier) {
+        println("Amplifier is already OFF.")
+    }
+
+    override fun standby(amplifier: Amplifier) {
+        println("Cannot switch to Standby mode when OFF.")
+    }
+}
+
+class StandbyState : AmplifierState {
+    override fun powerOn(amplifier: Amplifier) {
+        println("Turning amplifier ON from Standby.")
+        amplifier.state = OnState()
+    }
+
+    override fun powerOff(amplifier: Amplifier) {
+        println("Turning amplifier OFF.")
+        amplifier.state = OffState()
+    }
+
+    override fun standby(amplifier: Amplifier) {
+        println("Amplifier is already in Standby mode.")
+    }
+}
+
+// The Context
+class Amplifier {
+    var state: AmplifierState = OffState() // Initial state
+
+    fun powerOn() {
+        state.powerOn(this)
+    }
+
+    fun powerOff() {
+        state.powerOff(this)
+    }
+
+    fun standby() {
+        state.standby(this)
+    }
+}
+
+fun main() {
+    val amplifier = Amplifier()
+
+    amplifier.powerOn()
+    amplifier.standby()
+    amplifier.powerOff()
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The State interface
+interface AmplifierState {
+    powerOn(amplifier: Amplifier): void;
+    powerOff(amplifier: Amplifier): void;
+    standby(amplifier: Amplifier): void;
+}
+
+// The Concrete states
+class OnState implements AmplifierState {
+    powerOn(amplifier: Amplifier): void {
+        console.log("Amplifier is already ON.");
+    }
+
+    powerOff(amplifier: Amplifier): void {
+        console.log("Turning amplifier OFF.");
+        amplifier.setState(new OffState());
+    }
+
+    standby(amplifier: Amplifier): void {
+        console.log("Switching to Standby mode.");
+        amplifier.setState(new StandbyState());
+    }
+}
+
+class OffState implements AmplifierState {
+    powerOn(amplifier: Amplifier): void {
+        console.log("Turning amplifier ON.");
+        amplifier.setState(new OnState());
+    }
+
+    powerOff(amplifier: Amplifier): void {
+        console.log("Amplifier is already OFF.");
+    }
+
+    standby(amplifier: Amplifier): void {
+        console.log("Cannot switch to Standby mode when OFF.");
+    }
+}
+
+class StandbyState implements AmplifierState {
+    powerOn(amplifier: Amplifier): void {
+        console.log("Turning amplifier ON from Standby.");
+        amplifier.setState(new OnState());
+    }
+
+    powerOff(amplifier: Amplifier): void {
+        console.log("Turning amplifier OFF.");
+        amplifier.setState(new OffState());
+    }
+
+    standby(amplifier: Amplifier): void {
+        console.log("Amplifier is already in Standby mode.");
+    }
+}
+
+// The Context
+class Amplifier {
+    private state: AmplifierState = new OffState(); // Initial state
+
+    public setState(state: AmplifierState): void {
+        this.state = state;
+    }
+
+    public powerOn(): void {
+        this.state.powerOn(this);
+    }
+
+    public powerOff(): void {
+        this.state.powerOff(this);
+    }
+
+    public standby(): void {
+        this.state.standby(this);
+    }
+}
+
+// Client
+const amplifier = new Amplifier();
+
+amplifier.powerOn();
+amplifier.standby();
+amplifier.powerOff();
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The State interface
+abstract class AmplifierState {
+    void powerOn(Amplifier amplifier);
+    void powerOff(Amplifier amplifier);
+    void standby(Amplifier amplifier);
+}
+
+// The Concrete states
+class OnState implements AmplifierState {
+    @override
+    void powerOn(Amplifier amplifier) {
+        print("Amplifier is already ON.");
+    }
+
+    @override
+    void powerOff(Amplifier amplifier) {
+        print("Turning amplifier OFF.");
+        amplifier.setState(OffState());
+    }
+
+    @override
+    void standby(Amplifier amplifier) {
+        print("Switching to Standby mode.");
+        amplifier.setState(StandbyState());
+    }
+}
+
+class OffState implements AmplifierState {
+    @override
+    void powerOn(Amplifier amplifier) {
+        print("Turning amplifier ON.");
+        amplifier.setState(OnState());
+    }
+
+    @override
+    void powerOff(Amplifier amplifier) {
+        print("Amplifier is already OFF.");
+    }
+
+    @override
+    void standby(Amplifier amplifier) {
+        print("Cannot switch to Standby mode when OFF.");
+    }
+}
+
+class StandbyState implements AmplifierState {
+    @override
+    void powerOn(Amplifier amplifier) {
+        print("Turning amplifier ON from Standby.");
+        amplifier.setState(OnState());
+    }
+
+    @override
+    void powerOff(Amplifier amplifier) {
+        print("Turning amplifier OFF.");
+        amplifier.setState(OffState());
+    }
+
+    @override
+    void standby(Amplifier amplifier) {
+        print("Amplifier is already in Standby mode.");
+    }
+}
+
+// The Context
+class Amplifier {
+    AmplifierState state = OffState(); // Initial state
+
+    void setState(AmplifierState state) {
+        this.state = state;
+    }
+
+    void powerOn() {
+        state.powerOn(this);
+    }
+
+    void powerOff() {
+        state.powerOff(this);
+    }
+
+    void standby() {
+        state.standby(this);
+    }
+}
+
+void main() {
+    Amplifier amplifier = Amplifier();
+
+    amplifier.powerOn();
+    amplifier.standby();
+    amplifier.powerOff();
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The State protocol
+protocol AmplifierState {
+    func powerOn(amplifier: Amplifier)
+    func powerOff(amplifier: Amplifier)
+    func standby(amplifier: Amplifier)
+}
+
+// The Concrete states
+class OnState: AmplifierState {
+    func powerOn(amplifier: Amplifier) {
+        print("Amplifier is already ON.")
+    }
+
+    func powerOff(amplifier: Amplifier) {
+        print("Turning amplifier OFF.")
+        amplifier.state = OffState()
+    }
+
+    func standby(amplifier: Amplifier) {
+        print("Switching to Standby mode.")
+        amplifier.state = StandbyState()
+    }
+}
+
+class OffState: AmplifierState {
+    func powerOn(amplifier: Amplifier) {
+        print("Turning amplifier ON.")
+        amplifier.state = OnState()
+    }
+
+    func powerOff(amplifier: Amplifier) {
+        print("Amplifier is already OFF.")
+    }
+
+    func standby(amplifier: Amplifier) {
+        print("Cannot switch to Standby mode when OFF.")
+    }
+}
+
+class StandbyState: AmplifierState {
+    func powerOn(amplifier: Amplifier) {
+        print("Turning amplifier ON from Standby.")
+        amplifier.state = OnState()
+    }
+
+    func powerOff(amplifier: Amplifier) {
+        print("Turning amplifier OFF.")
+        amplifier.state = OffState()
+    }
+
+    func standby(amplifier: Amplifier) {
+        print("Amplifier is already in Standby mode.")
+    }
+}
+
+// The Context
+class Amplifier {
+    var state: AmplifierState = OffState() // Initial state
+
+    func setState(state: AmplifierState) {
+        self.state = state
+    }
+
+    func powerOn() {
+        state.powerOn(amplifier: self)
+    }
+
+    func powerOff() {
+        state.powerOff(amplifier: self)
+    }
+
+    func standby() {
+        state.standby(amplifier: self)
+    }
+}
+
+// Client
+let amplifier = Amplifier()
+
+amplifier.powerOn()
+amplifier.standby()
+amplifier.powerOff()
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The State interface
+class AmplifierState:
+    def power_on(self, amplifier):
+        pass
+
+    def power_off(self, amplifier):
+        pass
+
+    def standby(self, amplifier):
+        pass
+
+# The Concrete states
+class OnState(AmplifierState):
+    def power_on(self, amplifier):
+        print("Amplifier is already ON.")
+
+    def power_off(self, amplifier):
+        print("Turning amplifier OFF.")
+        amplifier.state = OffState()
+
+    def standby(self, amplifier):
+        print("Switching to Standby mode.")
+        amplifier.state = StandbyState()
+
+class OffState(AmplifierState):
+    def power_on(self, amplifier):
+        print("Turning amplifier ON.")
+        amplifier.state = OnState()
+
+    def power_off(self, amplifier):
+        print("Amplifier is already OFF.")
+
+    def standby(self, amplifier):
+        print("Cannot switch to Standby mode when OFF.")
+
+class StandbyState(AmplifierState):
+    def power_on(self, amplifier):
+        print("Turning amplifier ON from Standby.")
+        amplifier.state = OnState()
+
+    def power_off(self, amplifier):
+        print("Turning amplifier OFF.")
+        amplifier.state = OffState()
+
+    def standby(self, amplifier):
+        print("Amplifier is already in Standby mode.")
+
+# The Context
+class Amplifier:
+    def __init__(self):
+        self.state = OffState()  # Initial state
+
+    def set_state(self, state):
+        self.state = state
+
+    def power_on(self):
+        self.state.power_on(self)
+
+    def power_off(self):
+        self.state.power_off(self)
+
+    def standby(self):
+        self.state.standby(self)
+
+# Client
+amplifier = Amplifier()
+
+amplifier.power_on()
+amplifier.standby()
+amplifier.power_off()
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The State pattern allows an object to alter its behavior when its internal state changes. It encapsulates state-specific behavior into separate classes, making it easier to add new states and modify existing ones.

@@ -19,6 +19,7 @@ interface PageData {
 }
 
 export interface ExportSkillProps {
+  /** `slug` is the page's path inside its track, e.g. `creational/singleton`. */
   page: { track: string; slug: string; title: string; description: string; url: string };
   tracks: TrackInfo[];
 }
@@ -42,6 +43,11 @@ function loadPage(track: string, slug: string): Promise<PageData> {
 function listLabels(ids: LanguageId[]) {
   const names = languages.filter((l) => ids.includes(l.id)).map((l) => l.label);
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+}
+
+/** Nested pages (e.g. a pattern inside its category) are indented under their parent. */
+function indent(path: string) {
+  return '  '.repeat(path.split('/').length - 1);
 }
 
 function frontmatter(name: string, description: string) {
@@ -74,15 +80,15 @@ export function ExportSkill({ page, tracks }: ExportSkillProps) {
 
   const skill = useMemo(() => {
     if (scope === 'page') {
-      const name = `multistack-${page.track}-${page.slug}`.slice(0, 64).replace(/-+$/, '');
+      const name = `multistack-${page.track}-${page.slug.replace(/\//g, '-')}`.slice(0, 64).replace(/-+$/, '');
       const description = `${page.title} in ${langList}, side by side. ${page.description} Use when writing, reviewing or translating ${page.title.toLowerCase()} code between these languages.`;
       const body = pageData ? referenceFile(pageData, picked) : `# ${page.title}\n\nLoading…\n`;
       return { name, files: `${name}.zip · SKILL.md`, skillMd: frontmatter(name, description) + '\n' + body };
     }
     if (scope === 'track') {
       const name = `multistack-${track.slug}`;
-      const description = `${track.title} in ${langList}: ${track.pages.map((p) => p.title.toLowerCase()).join(', ')}. Use when writing, reviewing or translating ${track.title.toLowerCase()} code between these languages.`;
-      const index = track.pages.map((p) => `- [${p.title}](reference/${p.slug}.md)`).join('\n');
+      const description = `${track.title} in ${langList}: ${track.pages.filter((p) => !p.isIndex).map((p) => p.title.toLowerCase()).join(', ')}. Use when writing, reviewing or translating ${track.title.toLowerCase()} code between these languages.`;
+      const index = track.pages.map((p) => `${indent(p.path)}- [${p.title}](reference/${p.path}.md)`).join('\n');
       const body = `# Multistack · ${track.title}\n\nCross-language reference for ${langList}. Each file explains one topic and shows the equivalent code in every language listed. Open only the file you need.\n\n${index}\n`;
       return {
         name,
@@ -93,7 +99,7 @@ export function ExportSkill({ page, tracks }: ExportSkillProps) {
     const name = 'multistack';
     const description = `Cross-language programming reference for ${langList}: basics, object-oriented programming, data structures and algorithms, design patterns and concurrency. Use when writing, reviewing or translating code between these languages.`;
     const index = tracks
-      .map((t) => `## ${t.title}\n\n${t.pages.map((p) => `- [${p.title}](reference/${t.slug}/${p.slug}.md)`).join('\n')}`)
+      .map((t) => `## ${t.title}\n\n${t.pages.map((p) => `${indent(p.path)}- [${p.title}](reference/${t.slug}/${p.path}.md)`).join('\n')}`)
       .join('\n\n');
     const body = `# Multistack\n\nCross-language reference for ${langList}. Each file explains one topic and shows the equivalent code in every language listed. Open only the file you need.\n\n${index}\n`;
     return {
@@ -113,9 +119,9 @@ export function ExportSkill({ page, tracks }: ExportSkillProps) {
       if (scope !== 'page') {
         const targets =
           scope === 'track'
-            ? track.pages.map((p) => ({ track: track.slug, page: p.slug, path: `reference/${p.slug}.md` }))
+            ? track.pages.map((p) => ({ track: track.slug, page: p.path, path: `reference/${p.path}.md` }))
             : tracks.flatMap((t) =>
-                t.pages.map((p) => ({ track: t.slug, page: p.slug, path: `reference/${t.slug}/${p.slug}.md` })),
+                t.pages.map((p) => ({ track: t.slug, page: p.path, path: `reference/${t.slug}/${p.path}.md` })),
               );
         const loaded = await Promise.all(targets.map((t) => loadPage(t.track, t.page)));
         loaded.forEach((data, i) => folder.file(targets[i].path, referenceFile(data, picked)));

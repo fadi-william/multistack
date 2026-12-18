@@ -1,0 +1,243 @@
+---
+title: "Adapter"
+description: "The Adapter design pattern helps you make incompatible interfaces work together."
+---
+
+The Adapter design pattern helps you make incompatible interfaces work together. Instead of modifying existing classes that have different interfaces, you create an adapter that wraps one interface and translates it to another. This keeps both the client code and the adapted class unchanged. As a result, you can integrate legacy components or third-party libraries without altering their source code.
+
+## Key Concepts
+
+- Target: The interface that the client expects to work with.
+- Adaptee: The existing interface that needs to be adapted.
+- Adapter: The class that implements the Target interface and wraps the Adaptee.
+- Client: The class that uses the Target interface.
+
+## Benefits
+
+- It allows classes with incompatible interfaces to work together seamlessly.
+- It promotes code reusability by enabling integration of existing components.
+
+## Example
+
+Let's make the Adapter pattern more concrete with a practical example. Imagine we have an old analog guitar tuner that we want to use with a new digital tuner interface. By using the Adapter, we can wrap the analog tuner and make it compatible with the digital interface without modifying either class.
+
+The diagram below illustrates how the Adapter pattern is applied in our guitar tuner scenario: the `TunerAdapter` wraps the `AnalogTuner` and implements the `DigitalTuner` interface, allowing the client to use the old tuner through the new interface:
+
+<Mermaid chart={"classDiagram\n    class DigitalTuner {\n        <<interface>>\n        +tune()\n    }\n    class TunerAdapter {\n        -analogTuner: AnalogTuner\n        +tune()\n    }\n    class AnalogTuner {\n        +tuneAnalog()\n    }\n\n    DigitalTuner <|.. TunerAdapter\n    TunerAdapter o-- AnalogTuner"} />
+
+Now, let's see how this pattern comes to life in code by implementing a tuner adapter that makes an analog tuner compatible with a digital interface.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Target interface
+interface DigitalTuner {
+    void tune();
+}
+
+// The Adaptee
+class AnalogTuner {
+    void tuneAnalog() {
+        System.out.println("Tuning using analog tuner");
+    }
+}
+
+// The Adapter
+class TunerAdapter implements DigitalTuner {
+    private AnalogTuner analogTuner;
+
+    public TunerAdapter(AnalogTuner analogTuner) {
+        this.analogTuner = analogTuner;
+    }
+
+    @Override
+    public void tune() {
+        analogTuner.tuneAnalog();
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        AnalogTuner analogTuner = new AnalogTuner();
+        DigitalTuner digitalTuner = new TunerAdapter(analogTuner);
+        digitalTuner.tune(); // Output: Tuning using analog tuner
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Target interface
+interface DigitalTuner {
+    fun tune()
+}
+
+// The Adaptee
+class AnalogTuner {
+    fun tuneAnalog() {
+        println("Tuning using analog tuner")
+    }
+}
+
+// The Adapter
+class TunerAdapter(private val analogTuner: AnalogTuner) : DigitalTuner {
+    override fun tune() {
+        analogTuner.tuneAnalog()
+    }
+}
+
+// Client
+fun main() {
+    val analogTuner = AnalogTuner()
+    val digitalTuner: DigitalTuner = TunerAdapter(analogTuner)
+    digitalTuner.tune() // Output: Tuning using analog tuner
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Target interface
+interface DigitalTuner {
+    tune(): void;
+}
+
+// The Adaptee
+class AnalogTuner {
+    tuneAnalog(): void {
+        console.log("Tuning using analog tuner");
+    }
+}
+
+// The Adapter
+class TunerAdapter implements DigitalTuner {
+    private analogTuner: AnalogTuner;
+
+    constructor(analogTuner: AnalogTuner) {
+        this.analogTuner = analogTuner;
+    }
+
+    tune(): void {
+        this.analogTuner.tuneAnalog();
+    }
+}
+
+// Client
+const analogTuner = new AnalogTuner();
+const digitalTuner: DigitalTuner = new TunerAdapter(analogTuner);
+digitalTuner.tune(); // Output: Tuning using analog tuner
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Target interface
+abstract class DigitalTuner {
+    void tune();
+}
+
+// The Adaptee
+class AnalogTuner {
+    void tuneAnalog() {
+        print("Tuning using analog tuner");
+    }
+}
+
+// The Adapter
+class TunerAdapter implements DigitalTuner {
+    final AnalogTuner _analogTuner;
+
+    TunerAdapter(this._analogTuner);
+
+    @override
+    void tune() {
+        _analogTuner.tuneAnalog();
+    }
+}
+
+// Client
+void main() {
+    final analogTuner = AnalogTuner();
+    final digitalTuner = TunerAdapter(analogTuner);
+    digitalTuner.tune(); // Output: Tuning using analog tuner
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Target protocol
+protocol DigitalTuner {
+    func tune()
+}
+
+// The Adaptee
+class AnalogTuner {
+    func tuneAnalog() {
+        print("Tuning using analog tuner")
+    }
+}
+
+// The Adapter
+class TunerAdapter: DigitalTuner {
+    private let analogTuner: AnalogTuner
+
+    init(analogTuner: AnalogTuner) {
+        self.analogTuner = analogTuner
+    }
+
+    func tune() {
+        analogTuner.tuneAnalog()
+    }
+}
+
+// Client
+let analogTuner = AnalogTuner()
+let digitalTuner: DigitalTuner = TunerAdapter(analogTuner: analogTuner)
+digitalTuner.tune() // Output: Tuning using analog tuner
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Target interface
+from abc import ABC, abstractmethod
+
+class DigitalTuner(ABC):
+    @abstractmethod
+    def tune(self):
+        pass
+
+# The Adaptee
+class AnalogTuner:
+    def tune_analog(self):
+        print("Tuning using analog tuner")
+
+# The Adapter
+class TunerAdapter(DigitalTuner):
+    def __init__(self, analog_tuner):
+        self.analog_tuner = analog_tuner
+
+    def tune(self):
+        self.analog_tuner.tune_analog()
+
+# Client
+analog_tuner = AnalogTuner()
+digital_tuner = TunerAdapter(analog_tuner)
+digital_tuner.tune()  # Output: Tuning using analog tuner
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Adapter design pattern allows incompatible interfaces to work together by creating a bridge between them. This pattern is particularly useful when integrating legacy code with new systems or when working with third-party libraries that have different interfaces.

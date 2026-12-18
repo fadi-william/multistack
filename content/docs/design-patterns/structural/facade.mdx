@@ -1,0 +1,299 @@
+---
+title: "Facade"
+description: "The Facade design pattern helps you provide a simplified interface to a complex system of classes, libraries, or frameworks."
+---
+
+The Facade design pattern helps you provide a simplified interface to a complex system of classes, libraries, or frameworks. Instead of exposing all the intricate details of multiple subsystems, you create a facade that orchestrates the underlying components. This keeps client code simple and decoupled from the subsystem internals. As a result, you can use complex systems through a single, easy-to-understand entry point.
+
+## Key Concepts
+
+- Facade: The class that provides a simple interface to the complex subsystem and knows which classes handle each request.
+- Subsystem: The classes that implement the actual functionality and handle the work.
+- Client: The class that interacts with the subsystem through the Facade.
+
+## Benefits
+
+- It simplifies the interface of a complex system for client code.
+- It decouples the client from the subsystem components, promoting loose coupling.
+
+## Example
+
+Let's make the Facade pattern more concrete with a practical example. Imagine we have a guitar recording system with multiple complex components: microphone preamps, audio interfaces, and digital audio workstations. By using the Facade, we can hide this complexity behind a simple recording interface.
+
+The diagram below illustrates how the Facade pattern is applied in our recording scenario: the `GuitarRecordingFacade` orchestrates the `MicrophonePreamp`, `AudioInterface`, and `DAW` subsystems, providing a single method to record a guitar track:
+
+<Mermaid chart={"classDiagram\n    class GuitarRecordingFacade {\n        -preamp: MicrophonePreamp\n        -audioInterface: AudioInterface\n        -daw: DAW\n        +recordGuitarTrack()\n    }\n    class MicrophonePreamp {\n        +amplifySignal()\n    }\n    class AudioInterface {\n        +convertAnalogToDigital()\n    }\n    class DAW {\n        +recordAudio()\n    }\n\n    GuitarRecordingFacade o-- MicrophonePreamp\n    GuitarRecordingFacade o-- AudioInterface\n    GuitarRecordingFacade o-- DAW"} />
+
+Now, let's see how this pattern comes to life in code by implementing a recording facade that simplifies the complex guitar recording workflow.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Subsystem classes
+class MicrophonePreamp {
+    public void amplifySignal() {
+        System.out.println("Amplifying microphone signal");
+    }
+}
+
+class AudioInterface {
+    public void convertAnalogToDigital() {
+        System.out.println("Converting analog signal to digital");
+    }
+}
+
+class DAW {
+    public void recordAudio() {
+        System.out.println("Recording audio in DAW");
+    }
+}
+
+// The Facade
+class GuitarRecordingFacade {
+    private MicrophonePreamp preamp;
+    private AudioInterface audioInterface;
+    private DAW daw;
+
+    public GuitarRecordingFacade() {
+        this.preamp = new MicrophonePreamp();
+        this.audioInterface = new AudioInterface();
+        this.daw = new DAW();
+    }
+
+    public void recordGuitarTrack() {
+        preamp.amplifySignal();
+        audioInterface.convertAnalogToDigital();
+        daw.recordAudio();
+        System.out.println("Guitar track recorded successfully!");
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        GuitarRecordingFacade recordingFacade = new GuitarRecordingFacade();
+        recordingFacade.recordGuitarTrack();
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Subsystem classes
+class MicrophonePreamp {
+    fun amplifySignal() {
+        println("Amplifying microphone signal")
+    }
+}
+
+class AudioInterface {
+    fun convertAnalogToDigital() {
+        println("Converting analog signal to digital")
+    }
+}
+
+class DAW {
+    fun recordAudio() {
+        println("Recording audio in DAW")
+    }
+}
+
+// The Facade
+class GuitarRecordingFacade {
+    private val preamp = MicrophonePreamp()
+    private val audioInterface = AudioInterface()
+    private val daw = DAW()
+
+    fun recordGuitarTrack() {
+        preamp.amplifySignal()
+        audioInterface.convertAnalogToDigital()
+        daw.recordAudio()
+        println("Guitar track recorded successfully!")
+    }
+}
+
+// Client
+fun main() {
+    val recordingFacade = GuitarRecordingFacade()
+    recordingFacade.recordGuitarTrack()
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Subsystem classes
+class MicrophonePreamp {
+    amplifySignal() {
+        console.log("Amplifying microphone signal");
+    }
+}
+
+class AudioInterface {
+    convertAnalogToDigital() {
+        console.log("Converting analog signal to digital");
+    }
+}
+
+class DAW {
+    recordAudio() {
+        console.log("Recording audio in DAW");
+    }
+}
+
+// The Facade
+class GuitarRecordingFacade {
+    private preamp: MicrophonePreamp;
+    private audioInterface: AudioInterface;
+    private daw: DAW;
+
+    constructor() {
+        this.preamp = new MicrophonePreamp();
+        this.audioInterface = new AudioInterface();
+        this.daw = new DAW();
+    }
+
+    recordGuitarTrack() {
+        this.preamp.amplifySignal();
+        this.audioInterface.convertAnalogToDigital();
+        this.daw.recordAudio();
+        console.log("Guitar track recorded successfully!");
+    }
+}
+
+// Client
+const recordingFacade = new GuitarRecordingFacade();
+recordingFacade.recordGuitarTrack();
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Subsystem classes
+class MicrophonePreamp {
+  void amplifySignal() {
+    print("Amplifying microphone signal");
+  }
+}
+
+class AudioInterface {
+  void convertAnalogToDigital() {
+    print("Converting analog signal to digital");
+  }
+}
+
+class DAW {
+  void recordAudio() {
+    print("Recording audio in DAW");
+  }
+}
+
+// The Facade
+class GuitarRecordingFacade {
+  final MicrophonePreamp preamp = MicrophonePreamp();
+  final AudioInterface audioInterface = AudioInterface();
+  final DAW daw = DAW();
+
+  void recordGuitarTrack() {
+    preamp.amplifySignal();
+    audioInterface.convertAnalogToDigital();
+    daw.recordAudio();
+    print("Guitar track recorded successfully!");
+  }
+}
+
+// Client
+void main() {
+  final recordingFacade = GuitarRecordingFacade();
+  recordingFacade.recordGuitarTrack();
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Subsystem classes
+class MicrophonePreamp {
+    func amplifySignal() {
+        print("Amplifying microphone signal")
+    }
+}
+
+class AudioInterface {
+    func convertAnalogToDigital() {
+        print("Converting analog signal to digital")
+    }
+}
+
+class DAW {
+    func recordAudio() {
+        print("Recording audio in DAW")
+    }
+}
+
+// The Facade
+class GuitarRecordingFacade {
+    private let preamp = MicrophonePreamp()
+    private let audioInterface = AudioInterface()
+    private let daw = DAW()
+
+    func recordGuitarTrack() {
+        preamp.amplifySignal()
+        audioInterface.convertAnalogToDigital()
+        daw.recordAudio()
+        print("Guitar track recorded successfully!")
+    }
+}
+
+// Client
+let recordingFacade = GuitarRecordingFacade()
+recordingFacade.recordGuitarTrack()
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Subsystem classes
+class MicrophonePreamp:
+    def amplify_signal(self):
+        print("Amplifying microphone signal")
+
+class AudioInterface:
+    def convert_analog_to_digital(self):
+        print("Converting analog signal to digital")
+
+class DAW:
+    def record_audio(self):
+        print("Recording audio in DAW")
+
+# The Facade
+class GuitarRecordingFacade:
+    def __init__(self):
+        self.preamp = MicrophonePreamp()
+        self.audio_interface = AudioInterface()
+        self.daw = DAW()
+
+    def record_guitar_track(self):
+        self.preamp.amplify_signal()
+        self.audio_interface.convert_analog_to_digital()
+        self.daw.record_audio()
+        print("Guitar track recorded successfully!")
+
+# Client
+recording_facade = GuitarRecordingFacade()
+recording_facade.record_guitar_track()
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Facade pattern simplifies the interface to a complex subsystem, providing a higher-level interface that makes the subsystem easier to use. It promotes loose coupling between the client and the subsystem components, allowing you to change the subsystem without affecting the client code. This pattern is particularly useful when you want to provide a simple and easy-to-use interface to a complex system, hide the complexities of the system from the client, and reduce dependencies between the client and the subsystem.

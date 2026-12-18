@@ -1,0 +1,652 @@
+---
+title: "Mediator"
+description: "The Mediator design pattern helps you reduce coupling between objects by centralizing their communication in a mediator object."
+---
+
+The Mediator design pattern helps you reduce coupling between objects by centralizing their communication in a mediator object. Instead of objects communicating directly with each other, they send messages through the mediator. This keeps objects loosely coupled since they only know about the mediator, not each other. As a result, you can change how objects interact by modifying the mediator without touching the objects themselves.
+
+## Key Concepts
+
+- Mediator: The interface that defines communication methods for Colleague objects.
+- Concrete Mediator: The class that implements the Mediator interface and coordinates communication between Colleagues.
+- Colleague: The interface for objects that communicate through the Mediator.
+- Concrete Colleague: The class that implements the Colleague interface and uses the Mediator for communication.
+
+## Benefits
+
+- It reduces coupling between objects by eliminating direct references.
+- It centralizes control over communication, making interactions easier to understand and modify.
+
+## Example
+
+Let's make the Mediator pattern more concrete with a practical example. Imagine we have different guitar effects (chorus, delay, reverb) that need to coordinate with each other. By using the Mediator, effects can communicate without knowing about each other directly.
+
+The diagram below illustrates how the Mediator pattern is applied in our effects scenario: the `GuitarEffectMediator` coordinates communication between `ChorusEffect`, `DelayEffect`, and `ReverbEffect` colleagues:
+
+<Mermaid chart={"classDiagram\n    class Mediator {\n        <<interface>>\n        +sendMessage(String, Colleague)\n    }\n    class Colleague {\n        <<abstract>>\n        #mediator: Mediator\n        +receiveMessage(String)*\n    }\n    class GuitarEffectMediator {\n        -chorus: ChorusEffect\n        -delay: DelayEffect\n        -reverb: ReverbEffect\n        +setChorus(ChorusEffect)\n        +setDelay(DelayEffect)\n        +setReverb(ReverbEffect)\n        +sendMessage(String, Colleague)\n    }\n    class ChorusEffect {\n        +applyChorus(String)\n        +receiveMessage(String)\n    }\n    class DelayEffect {\n        +applyDelay(String)\n        +receiveMessage(String)\n    }\n    class ReverbEffect {\n        +applyReverb(String)\n        +receiveMessage(String)\n    }\n\n    Mediator <|.. GuitarEffectMediator\n    Colleague <|-- ChorusEffect\n    Colleague <|-- DelayEffect\n    Colleague <|-- ReverbEffect\n    Colleague --> Mediator : uses\n    GuitarEffectMediator --> ChorusEffect : knows\n    GuitarEffectMediator --> DelayEffect : knows\n    GuitarEffectMediator --> ReverbEffect : knows"} />
+
+Now, let's see how this pattern comes to life in code by implementing a mediator that coordinates guitar effects.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Mediator interface
+interface Mediator {
+    void sendMessage(String message, Colleague colleague);
+}
+
+// The Colleague interface
+abstract class Colleague {
+    protected Mediator mediator;
+
+    public Colleague(Mediator mediator) {
+        this.mediator = mediator;
+    }
+
+    public abstract void receiveMessage(String message);
+}
+
+// The Concrete Mediator
+class GuitarEffectMediator implements Mediator {
+    private ChorusEffect chorus;
+    private DelayEffect delay;
+    private ReverbEffect reverb;
+
+    public void setChorus(ChorusEffect chorus) {
+        this.chorus = chorus;
+    }
+
+    public void setDelay(DelayEffect delay) {
+        this.delay = delay;
+    }
+
+    public void setReverb(ReverbEffect reverb) {
+        this.reverb = reverb;
+    }
+
+    @Override
+    public void sendMessage(String message, Colleague colleague) {
+        if (colleague == chorus) {
+            delay.receiveMessage(message);
+            reverb.receiveMessage(message);
+        } else if (colleague == delay) {
+            chorus.receiveMessage(message);
+            reverb.receiveMessage(message);
+        } else if (colleague == reverb) {
+            chorus.receiveMessage(message);
+            delay.receiveMessage(message);
+        }
+    }
+}
+
+// The Concrete Colleague
+class ChorusEffect extends Colleague {
+    public ChorusEffect(Mediator mediator) {
+        super(mediator);
+    }
+
+    public void applyChorus(String message) {
+        mediator.sendMessage(message, this);
+    }
+
+    @Override
+    public void receiveMessage(String message) {
+        System.out.println("Chorus Effect received message: " + message);
+    }
+}
+
+// The Concrete Colleague
+class DelayEffect extends Colleague {
+    public DelayEffect(Mediator mediator) {
+        super(mediator);
+    }
+
+    public void applyDelay(String message) {
+        mediator.sendMessage(message, this);
+    }
+
+    @Override
+    public void receiveMessage(String message) {
+        System.out.println("Delay Effect received message: " + message);
+    }
+}
+
+// The Concrete Colleague
+class ReverbEffect extends Colleague {
+    public ReverbEffect(Mediator mediator) {
+        super(mediator);
+    }
+
+    public void applyReverb(String message) {
+        mediator.sendMessage(message, this);
+    }
+
+    @Override
+    public void receiveMessage(String message) {
+        System.out.println("Reverb Effect received message: " + message);
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        GuitarEffectMediator mediator = new GuitarEffectMediator();
+
+        ChorusEffect chorus = new ChorusEffect(mediator);
+        DelayEffect delay = new DelayEffect(mediator);
+        ReverbEffect reverb = new ReverbEffect(mediator);
+
+        mediator.setChorus(chorus);
+        mediator.setDelay(delay);
+        mediator.setReverb(reverb);
+
+        chorus.applyChorus("Chorus applied");
+        delay.applyDelay("Delay applied");
+        reverb.applyReverb("Reverb applied");
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Mediator interface
+interface Mediator {
+    fun sendMessage(message: String, colleague: Colleague)
+}
+
+// The Colleague interface
+abstract class Colleague(protected val mediator: Mediator) {
+    abstract fun receiveMessage(message: String)
+}
+
+// The Concrete Mediator
+class GuitarEffectMediator : Mediator {
+    var chorus: ChorusEffect? = null
+    var delay: DelayEffect? = null
+    var reverb: ReverbEffect? = null
+
+    override fun sendMessage(message: String, colleague: Colleague) {
+        when (colleague) {
+            chorus -> {
+                delay?.receiveMessage(message)
+                reverb?.receiveMessage(message)
+            }
+            delay -> {
+                chorus?.receiveMessage(message)
+                reverb?.receiveMessage(message)
+            }
+            reverb -> {
+                chorus?.receiveMessage(message)
+                delay?.receiveMessage(message)
+            }
+        }
+    }
+}
+
+// The Concrete Colleague
+class ChorusEffect(mediator: Mediator) : Colleague(mediator) {
+    fun applyChorus(message: String) {
+        mediator.sendMessage(message, this)
+    }
+
+    override fun receiveMessage(message: String) {
+        println("Chorus Effect received message: $message")
+    }
+}
+
+// The Concrete Colleague
+class DelayEffect(mediator: Mediator) : Colleague(mediator) {
+    fun applyDelay(message: String) {
+        mediator.sendMessage(message, this)
+    }
+
+    override fun receiveMessage(message: String) {
+        println("Delay Effect received message: $message")
+    }
+}
+
+// The Concrete Colleague
+class ReverbEffect(mediator: Mediator) : Colleague(mediator) {
+    fun applyReverb(message: String) {
+        mediator.sendMessage(message, this)
+    }
+
+    override fun receiveMessage(message: String) {
+        println("Reverb Effect received message: $message")
+    }
+}
+
+// Client
+fun main() {
+    val mediator = GuitarEffectMediator()
+
+    val chorus = ChorusEffect(mediator)
+    val delay = DelayEffect(mediator)
+    val reverb = ReverbEffect(mediator)
+
+    mediator.chorus = chorus
+    mediator.delay = delay
+    mediator.reverb = reverb
+
+    chorus.applyChorus("Chorus applied")
+    delay.applyDelay("Delay applied")
+    reverb.applyReverb("Reverb applied")
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Mediator interface
+interface Mediator {
+    sendMessage(message: string, colleague: Colleague): void;
+}
+
+// The Colleague interface
+abstract class Colleague {
+    protected mediator: Mediator;
+
+    constructor(mediator: Mediator) {
+        this.mediator = mediator;
+    }
+
+    abstract receiveMessage(message: string): void;
+}
+
+// The Concrete Mediator
+class GuitarEffectMediator implements Mediator {
+    private chorus: ChorusEffect | null = null;
+    private delay: DelayEffect | null = null;
+    private reverb: ReverbEffect | null = null;
+
+    setChorus(chorus: ChorusEffect) {
+        this.chorus = chorus;
+    }
+
+    setDelay(delay: DelayEffect) {
+        this.delay = delay;
+    }
+
+    setReverb(reverb: ReverbEffect) {
+        this.reverb = reverb;
+    }
+
+    sendMessage(message: string, colleague: Colleague): void {
+        if (colleague === this.chorus) {
+            this.delay?.receiveMessage(message);
+            this.reverb?.receiveMessage(message);
+        } else if (colleague === this.delay) {
+            this.chorus?.receiveMessage(message);
+            this.reverb?.receiveMessage(message);
+        } else if (colleague === this.reverb) {
+            this.chorus?.receiveMessage(message);
+            this.delay?.receiveMessage(message);
+        }
+    }
+}
+
+// The Concrete Colleague
+class ChorusEffect extends Colleague {
+    constructor(mediator: Mediator) {
+        super(mediator);
+    }
+
+    applyChorus(message: string) {
+        this.mediator.sendMessage(message, this);
+    }
+
+    receiveMessage(message: string): void {
+        console.log("Chorus Effect received message: " + message);
+    }
+}
+
+// The Concrete Colleague
+class DelayEffect extends Colleague {
+    constructor(mediator: Mediator) {
+        super(mediator);
+    }
+
+    applyDelay(message: string) {
+        this.mediator.sendMessage(message, this);
+    }
+
+    receiveMessage(message: string): void {
+        console.log("Delay Effect received message: " + message);
+    }
+}
+
+// The Concrete Colleague
+class ReverbEffect extends Colleague {
+    constructor(mediator: Mediator) {
+        super(mediator);
+    }
+
+    applyReverb(message: string) {
+        this.mediator.sendMessage(message, this);
+    }
+
+    receiveMessage(message: string): void {
+        console.log("Reverb Effect received message: " + message);
+    }
+}
+
+// Client
+function main() {
+    const mediator = new GuitarEffectMediator();
+
+    const chorus = new ChorusEffect(mediator);
+    const delay = new DelayEffect(mediator);
+    const reverb = new ReverbEffect(mediator);
+
+    mediator.setChorus(chorus);
+    mediator.setDelay(delay);
+    mediator.setReverb(reverb);
+
+    chorus.applyChorus("Chorus applied");
+    delay.applyDelay("Delay applied");
+    reverb.applyReverb("Reverb applied");
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Mediator interface
+abstract class Mediator {
+  void sendMessage(String message, Colleague colleague);
+}
+
+// The Colleague interface
+abstract class Colleague {
+  final Mediator mediator;
+
+  Colleague(this.mediator);
+
+  void receiveMessage(String message);
+}
+
+// The Concrete Mediator
+class GuitarEffectMediator implements Mediator {
+  ChorusEffect? chorus;
+  DelayEffect? delay;
+  ReverbEffect? reverb;
+
+  void setChorus(ChorusEffect chorus) {
+    this.chorus = chorus;
+  }
+
+  void setDelay(DelayEffect delay) {
+    this.delay = delay;
+  }
+
+  void setReverb(ReverbEffect reverb) {
+    this.reverb = reverb;
+  }
+
+  @override
+  void sendMessage(String message, Colleague colleague) {
+    if (colleague == chorus) {
+      delay?.receiveMessage(message);
+      reverb?.receiveMessage(message);
+    } else if (colleague == delay) {
+      chorus?.receiveMessage(message);
+      reverb?.receiveMessage(message);
+    } else if (colleague == reverb) {
+      chorus?.receiveMessage(message);
+      delay?.receiveMessage(message);
+    }
+  }
+}
+
+// The Concrete Colleague
+class ChorusEffect extends Colleague {
+  ChorusEffect(Mediator mediator) : super(mediator);
+
+  void applyChorus(String message) {
+    mediator.sendMessage(message, this);
+  }
+
+  @override
+  void receiveMessage(String message) {
+    print("Chorus Effect received message: $message");
+  }
+}
+
+// The Concrete Colleague
+class DelayEffect extends Colleague {
+  DelayEffect(Mediator mediator) : super(mediator);
+
+  void applyDelay(String message) {
+    mediator.sendMessage(message, this);
+  }
+
+  @override
+  void receiveMessage(String message) {
+    print("Delay Effect received message: $message");
+  }
+}
+
+// The Concrete Colleague
+class ReverbEffect extends Colleague {
+  ReverbEffect(Mediator mediator) : super(mediator);
+
+  void applyReverb(String message) {
+    mediator.sendMessage(message, this);
+  }
+
+  @override
+  void receiveMessage(String message) {
+    print("Reverb Effect received message: $message");
+  }
+}
+
+// Client
+void main() {
+  GuitarEffectMediator mediator = GuitarEffectMediator();
+
+  ChorusEffect chorus = ChorusEffect(mediator);
+  DelayEffect delay = DelayEffect(mediator);
+  ReverbEffect reverb = ReverbEffect(mediator);
+
+  mediator.setChorus(chorus);
+  mediator.setDelay(delay);
+  mediator.setReverb(reverb);
+
+  chorus.applyChorus("Chorus applied");
+  delay.applyDelay("Delay applied");
+  reverb.applyReverb("Reverb applied");
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Mediator protocol
+protocol Mediator {
+    func sendMessage(message: String, colleague: Colleague)
+}
+
+// The Colleague class
+class Colleague {
+    weak var mediator: Mediator?
+
+    init(mediator: Mediator?) {
+        self.mediator = mediator
+    }
+
+    func receiveMessage(message: String) {
+        fatalError("receiveMessage() has not been implemented")
+    }
+}
+
+// The Concrete Mediator
+class GuitarEffectMediator: Mediator {
+    var chorus: ChorusEffect?
+    var delay: DelayEffect?
+    var reverb: ReverbEffect?
+
+    func sendMessage(message: String, colleague: Colleague) {
+        if colleague is ChorusEffect {
+            delay?.receiveMessage(message: message)
+            reverb?.receiveMessage(message: message)
+        } else if colleague is DelayEffect {
+            chorus?.receiveMessage(message: message)
+            reverb?.receiveMessage(message: message)
+        } else if colleague is ReverbEffect {
+            chorus?.receiveMessage(message: message)
+            delay?.receiveMessage(message: message)
+        }
+    }
+}
+
+// The Concrete Colleague
+class ChorusEffect: Colleague {
+    func applyChorus(message: String) {
+        mediator?.sendMessage(message: message, colleague: self)
+    }
+
+    override func receiveMessage(message: String) {
+        print("Chorus Effect received message: \(message)")
+    }
+}
+
+// The Concrete Colleague
+class DelayEffect: Colleague {
+    func applyDelay(message: String) {
+        mediator?.sendMessage(message: message, colleague: self)
+    }
+
+    override func receiveMessage(message: String) {
+        print("Delay Effect received message: \(message)")
+    }
+}
+
+// The Concrete Colleague
+class ReverbEffect: Colleague {
+    func applyReverb(message: String) {
+        mediator?.sendMessage(message: message, colleague: self)
+    }
+
+    override func receiveMessage(message: String) {
+        print("Reverb Effect received message: \(message)")
+    }
+}
+
+// Client
+let mediator = GuitarEffectMediator()
+
+let chorus = ChorusEffect(mediator: mediator)
+let delay = DelayEffect(mediator: mediator)
+let reverb = ReverbEffect(mediator: mediator)
+
+mediator.chorus = chorus
+mediator.delay = delay
+mediator.reverb = reverb
+
+chorus.applyChorus(message: "Chorus applied")
+delay.applyDelay(message: "Delay applied")
+reverb.applyReverb(message: "Reverb applied")
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Mediator interface
+class Mediator:
+    def send_message(self, message, colleague):
+        pass
+
+# The Colleague interface
+class Colleague:
+    def __init__(self, mediator):
+        self.mediator = mediator
+
+    def receive_message(self, message):
+        pass
+
+# Concrete Mediator
+class GuitarEffectMediator(Mediator):
+    def __init__(self):
+        self.chorus = None
+        self.delay = None
+        self.reverb = None
+
+    def send_message(self, message, colleague):
+        if colleague == self.chorus:
+            if self.delay:
+                self.delay.receive_message(message)
+            if self.reverb:
+                self.reverb.receive_message(message)
+        elif colleague == self.delay:
+            if self.chorus:
+                self.chorus.receive_message(message)
+            if self.reverb:
+                self.reverb.receive_message(message)
+        elif colleague == self.reverb:
+            if self.chorus:
+                self.chorus.receive_message(message)
+            if self.delay:
+                self.delay.receive_message(message)
+
+# Concrete Colleague
+class ChorusEffect(Colleague):
+    def __init__(self, mediator):
+        super().__init__(mediator)
+
+    def apply_chorus(self, message):
+        self.mediator.send_message(message, self)
+
+    def receive_message(self, message):
+        print(f"Chorus Effect received message: {message}")
+
+# Concrete Colleague
+class DelayEffect(Colleague):
+    def __init__(self, mediator):
+        super().__init__(mediator)
+
+    def apply_delay(self, message):
+        self.mediator.send_message(message, self)
+
+    def receive_message(self, message):
+        print(f"Delay Effect received message: {message}")
+
+# Concrete Colleague
+class ReverbEffect(Colleague):
+    def __init__(self, mediator):
+        super().__init__(mediator)
+
+    def apply_reverb(self, message):
+        self.mediator.send_message(message, self)
+
+    def receive_message(self, message):
+        print(f"Reverb Effect received message: {message}")
+
+# Client
+mediator = GuitarEffectMediator()
+
+chorus = ChorusEffect(mediator)
+delay = DelayEffect(mediator)
+reverb = ReverbEffect(mediator)
+
+mediator.chorus = chorus
+mediator.delay = delay
+mediator.reverb = reverb
+
+chorus.apply_chorus("Chorus applied")
+delay.apply_delay("Delay applied")
+reverb.apply_reverb("Reverb applied")
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Mediator pattern reduces coupling between objects by providing a central mediator object that handles all communication between them. It centralizes control over communication and simplifies object interactions.

@@ -11,7 +11,7 @@ This site is built with [Fumadocs](https://fumadocs.dev) on Next.js. The APIs an
 
 # Multistack conventions
 
-- Pages are `content/docs/<track>/<page>.mdx`; order and titles come from each folder's `meta.json`.
+- Pages are `content/docs/<track>/<page>.mdx`, or one level deeper for grouped pages (`design-patterns/creational/singleton.mdx`, with the group's overview in `index.mdx`); order and titles come from each folder's `meta.json`.
 - Code in several languages goes in `<CodeTabs>` / `<CodeTab lang="…">` (`components/code-tabs.tsx`), with a blank line around each fenced block. Language ids are in `lib/languages.ts`.
 - Diagrams: `<Mermaid chart={"…"} />` (`components/mermaid.tsx`).
 - "Export as skill" (`components/export-skill.tsx`) reads `/skill-data/<track>/<page>.json`, built by `app/skill-data/[...slug]/route.ts` with `lib/skill-markdown.ts`. Keep that transform in step with any new MDX component.

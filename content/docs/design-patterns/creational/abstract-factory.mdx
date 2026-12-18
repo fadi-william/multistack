@@ -1,0 +1,545 @@
+---
+title: "Abstract Factory"
+description: "The Abstract Factory design pattern helps you create families of related or dependent objects without specifying their concrete classes."
+---
+
+The Abstract Factory design pattern helps you create families of related or dependent objects without specifying their concrete classes. Instead, you define an interface for creating a set of related products, and concrete factories decide which specific products to make. This keeps the main code independent from the details of which product families are being used. As a result, you can add new families of products later, just by adding new concrete factories, without changing the main code.
+
+## Key Concepts
+
+- Abstract Factory: The interface that declares methods for creating each type of abstract product.
+- Concrete Factory: The class that implements the abstract factory interface to create a specific family of products.
+- Abstract Product: The interface or abstract class that defines the type of object the factory will create.
+- Concrete Product: The specific implementation of the abstract product interface.
+
+## Benefits
+
+- It promotes consistency among products in a family by ensuring related objects are used together.
+- It provides a way to encapsulate the creation logic of related objects.
+
+## Example
+
+Let's make the Abstract Factory pattern more concrete with a practical example. Imagine we want to model a guitar factory that can create not just guitars, but complete setups including matching amplifiers. By using the Abstract Factory, we can ensure that electric guitars are paired with electric amps, and acoustic guitars with acoustic amps, while keeping the client code decoupled from specific product classes.
+
+The diagram below illustrates how the Abstract Factory pattern is applied in our guitar factory scenario: the `GuitarFactory` interface declares factory methods for both guitars and amplifiers, and its concrete implementations (`ElectricGuitarFactory`, `AcousticGuitarFactory`) decide which specific products to instantiate. The client code interacts only with the abstract interfaces and factories, staying decoupled from the concrete classes:
+
+<Mermaid chart={"classDiagram\n    class GuitarFactory {\n        <<interface>>\n        +createGuitar() Guitar\n        +createGuitarAmp() GuitarAmp\n    }\n    class ElectricGuitarFactory {\n        +createGuitar() Guitar\n        +createGuitarAmp() GuitarAmp\n    }\n    class AcousticGuitarFactory {\n        +createGuitar() Guitar\n        +createGuitarAmp() GuitarAmp\n    }\n    class Guitar {\n        <<interface>>\n        +play()\n    }\n    class GuitarAmp {\n        <<interface>>\n        +amplify()\n    }\n    class ElectricGuitar {\n        +play()\n    }\n    class AcousticGuitar {\n        +play()\n    }\n    class FenderTwinReverb {\n        +amplify()\n    }\n    class FishmanLoudbox {\n        +amplify()\n    }\n\n    GuitarFactory <|.. ElectricGuitarFactory\n    GuitarFactory <|.. AcousticGuitarFactory\n    Guitar <|.. ElectricGuitar\n    Guitar <|.. AcousticGuitar\n    GuitarAmp <|.. FenderTwinReverb\n    GuitarAmp <|.. FishmanLoudbox\n    ElectricGuitarFactory ..> ElectricGuitar : creates\n    ElectricGuitarFactory ..> FenderTwinReverb : creates\n    AcousticGuitarFactory ..> AcousticGuitar : creates\n    AcousticGuitarFactory ..> FishmanLoudbox : creates"} />
+
+Now, let's see how this pattern comes to life in code by implementing a guitar factory that creates complete guitar setups with matching amplifiers using the Abstract Factory approach.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Abstract Product for Guitar
+interface Guitar {
+    void play();
+}
+
+// The Concrete Products for Guitar
+class ElectricGuitar implements Guitar {
+    @Override
+    public void play() {
+        System.out.println("Playing an Electric Guitar");
+    }
+}
+
+class AcousticGuitar implements Guitar {
+    @Override
+    public void play() {
+        System.out.println("Playing an Acoustic Guitar");
+    }
+}
+
+// The Abstract Product for Guitar Amp
+interface GuitarAmp {
+    void amplify();
+}
+
+// The Concrete Products for Guitar Amp
+class FenderTwinReverb implements GuitarAmp {
+    @Override
+    public void amplify() {
+        System.out.println("Amplifying with a Fender Twin Reverb");
+    }
+}
+
+class FishmanLoudbox implements GuitarAmp {
+    @Override
+    public void amplify() {
+        System.out.println("Amplifying with a Fishman Loudbox");
+    }
+}
+
+// The Abstract Factory
+interface GuitarFactory {
+    Guitar createGuitar();
+    GuitarAmp createGuitarAmp();
+}
+
+// The Concrete Factory for Electric Guitar
+class ElectricGuitarFactory implements GuitarFactory {
+    @Override
+    public Guitar createGuitar() {
+        return new ElectricGuitar();
+    }
+
+    @Override
+    public GuitarAmp createGuitarAmp() {
+        return new FenderTwinReverb();
+    }
+}
+
+// The Concrete Factory for Acoustic Guitar
+class AcousticGuitarFactory implements GuitarFactory {
+    @Override
+    public Guitar createGuitar() {
+        return new AcousticGuitar();
+    }
+
+    @Override
+    public GuitarAmp createGuitarAmp() {
+        return new FishmanLoudbox();
+    }
+}
+
+// Client code
+public class Main {
+    public static void main(String[] args) {
+        GuitarFactory electricGuitarFactory = new ElectricGuitarFactory();
+        Guitar electricGuitar = electricGuitarFactory.createGuitar();
+        GuitarAmp electricAmp = electricGuitarFactory.createGuitarAmp();
+        electricGuitar.play();
+        electricAmp.amplify(); // Output: Amplifying with a Fender Twin Reverb
+
+        GuitarFactory acousticGuitarFactory = new AcousticGuitarFactory();
+        Guitar acousticGuitar = acousticGuitarFactory.createGuitar();
+        GuitarAmp acousticAmp = acousticGuitarFactory.createGuitarAmp();
+        acousticGuitar.play();
+        acousticAmp.amplify(); // Output: Amplifying with a Fishman Loudbox
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Abstract Product for Guitar
+interface Guitar {
+    fun play()
+}
+
+// The Concrete Products for Guitar
+class ElectricGuitar: Guitar {
+    override fun play() {
+        println("Playing an Electric Guitar")
+    }
+}
+
+class AcousticGuitar: Guitar {
+    override fun play() {
+        println("Playing an Acoustic Guitar")
+    }
+}
+
+// The Abstract Product for Guitar Amp
+interface GuitarAmp {
+    fun amplify()
+}
+
+// The Concrete Products for Guitar Amp
+class FenderTwinReverb: GuitarAmp {
+    override fun amplify() {
+        println("Amplifying with a Fender Twin Reverb")
+    }
+}
+
+class FishmanLoudbox: GuitarAmp {
+    override fun amplify() {
+        println("Amplifying with a Fishman Loudbox")
+    }
+}
+
+// The Abstract Factory
+interface GuitarFactory {
+    fun createGuitar(): Guitar
+    fun createGuitarAmp(): GuitarAmp
+}
+
+// The Concrete Factory for Electric Guitar
+class ElectricGuitarFactory: GuitarFactory {
+    override fun createGuitar(): Guitar {
+        return ElectricGuitar()
+    }
+
+    override fun createGuitarAmp(): GuitarAmp {
+        return FenderTwinReverb()
+    }
+}
+
+// The Concrete Factory for Acoustic Guitar
+class AcousticGuitarFactory: GuitarFactory {
+    override fun createGuitar(): Guitar {
+        return AcousticGuitar()
+    }
+
+    override fun createGuitarAmp(): GuitarAmp {
+        return FishmanLoudbox()
+    }
+}
+
+// Client code
+fun main() {
+    val electricGuitarFactory: GuitarFactory = ElectricGuitarFactory()
+    val electricGuitar: Guitar = electricGuitarFactory.createGuitar()
+    val electricAmp: GuitarAmp = electricGuitarFactory.createGuitarAmp()
+    electricGuitar.play()
+    electricAmp.amplify() // Output: Amplifying with a Fender Twin Reverb
+
+    val acousticGuitarFactory: GuitarFactory = AcousticGuitarFactory()
+    val acousticGuitar: Guitar = acousticGuitarFactory.createGuitar()
+    val acousticAmp: GuitarAmp = acousticGuitarFactory.createGuitarAmp()
+    acousticGuitar.play()
+    acousticAmp.amplify() // Output: Amplifying with a Fishman Loudbox
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Abstract Product for Guitar
+interface Guitar {
+    play(): void;
+}
+
+// The Concrete Products for Guitar
+class ElectricGuitar implements Guitar {
+    play(): void {
+        console.log("Playing an Electric Guitar");
+    }
+}
+
+class AcousticGuitar implements Guitar {
+    play(): void {
+        console.log("Playing an Acoustic Guitar");
+    }
+}
+
+// The Abstract Product for Guitar Amp
+interface GuitarAmp {
+    amplify(): void;
+}
+
+// The Concrete Products for Guitar Amp
+class FenderTwinReverb implements GuitarAmp {
+    amplify(): void {
+        console.log("Amplifying with a Fender Twin Reverb");
+    }
+}
+
+class FishmanLoudbox implements GuitarAmp {
+    amplify(): void {
+        console.log("Amplifying with a Fishman Loudbox");
+    }
+}
+
+// The Abstract Factory
+interface GuitarFactory {
+    createGuitar(): Guitar;
+    createGuitarAmp(): GuitarAmp;
+}
+
+// The Concrete Factory for Electric Guitar
+class ElectricGuitarFactory implements GuitarFactory {
+    createGuitar(): Guitar {
+        return new ElectricGuitar();
+    }
+
+    createGuitarAmp(): GuitarAmp {
+        return new FenderTwinReverb();
+    }
+}
+
+// The Concrete Factory for Acoustic Guitar
+class AcousticGuitarFactory implements GuitarFactory {
+    createGuitar(): Guitar {
+        return new AcousticGuitar();
+    }
+
+    createGuitarAmp(): GuitarAmp {
+        return new FishmanLoudbox();
+    }
+}
+
+// Client code
+const electricGuitarFactory: GuitarFactory = new ElectricGuitarFactory()
+const electricGuitar: Guitar = electricGuitarFactory.createGuitar()
+const electricAmp: GuitarAmp = electricGuitarFactory.createGuitarAmp()
+electricGuitar.play()
+electricAmp.amplify() // Output: Amplifying with a Fender Twin Reverb
+
+const acousticGuitarFactory: GuitarFactory = new AcousticGuitarFactory()
+const acousticGuitar: Guitar = acousticGuitarFactory.createGuitar()
+const acousticAmp: GuitarAmp = acousticGuitarFactory.createGuitarAmp()
+acousticGuitar.play()
+acousticAmp.amplify() // Output: Amplifying with a Fishman Loudbox
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Abstract Product for Guitar
+abstract class Guitar {
+    void play();
+}
+
+// The Concrete Products for Guitar
+class ElectricGuitar implements Guitar {
+    @override
+    void play() {
+        print("Playing an Electric Guitar");
+    }
+}
+
+class AcousticGuitar implements Guitar {
+    @override
+    void play() {
+        print("Playing an Acoustic Guitar");
+    }
+}
+
+// The Abstract Product for Guitar Amp
+abstract class GuitarAmp {
+    void amplify();
+}
+
+// The Concrete Products for Guitar Amp
+class FenderTwinReverb implements GuitarAmp {
+    @override
+    void amplify() {
+        print("Amplifying with a Fender Twin Reverb");
+    }
+}
+
+class FishmanLoudbox implements GuitarAmp {
+    @override
+    void amplify() {
+        print("Amplifying with a Fishman Loudbox");
+    }
+}
+
+// The Abstract Factory
+abstract class GuitarFactory {
+    Guitar createGuitar();
+    GuitarAmp createGuitarAmp();
+}
+
+// The Concrete Factory for Electric Guitar
+class ElectricGuitarFactory extends GuitarFactory {
+    @override
+    Guitar createGuitar() {
+        return ElectricGuitar();
+    }
+
+    @override
+    GuitarAmp createGuitarAmp() {
+        return FenderTwinReverb();
+    }
+}
+
+// The Concrete Factory for Acoustic Guitar
+class AcousticGuitarFactory extends GuitarFactory {
+    @override
+    Guitar createGuitar() {
+        return AcousticGuitar();
+    }
+
+    @override
+    GuitarAmp createGuitarAmp() {
+        return FishmanLoudbox();
+    }
+}
+
+// Client code
+void main() {
+    ElectricGuitarFactory electricGuitarFactory = ElectricGuitarFactory();
+    Guitar electricGuitar = electricGuitarFactory.createGuitar();
+    GuitarAmp electricAmp = electricGuitarFactory.createGuitarAmp();
+    electricGuitar.play();
+    electricAmp.amplify(); // Output: Amplifying with a Fender Twin Reverb
+
+    AcousticGuitarFactory acousticGuitarFactory = AcousticGuitarFactory();
+    Guitar acousticGuitar = acousticGuitarFactory.createGuitar();
+    GuitarAmp acousticAmp = acousticGuitarFactory.createGuitarAmp();
+    acousticGuitar.play();
+    acousticAmp.amplify(); // Output: Amplifying with a Fishman Loudbox
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Abstract Product for Guitar
+protocol Guitar {
+    func play()
+}
+
+// The Concrete Products for Guitar
+class ElectricGuitar: Guitar {
+    func play() {
+        print("Playing an Electric Guitar")
+    }
+}
+
+class AcousticGuitar: Guitar {
+    func play() {
+        print("Playing an Acoustic Guitar")
+    }
+}
+
+// The Abstract Product for Guitar Amp
+protocol GuitarAmp {
+    func amplify()
+}
+
+// The Concrete Products for Guitar Amp
+class FenderTwinReverb: GuitarAmp {
+    func amplify() {
+        print("Amplifying with a Fender Twin Reverb")
+    }
+}
+
+class FishmanLoudbox: GuitarAmp {
+    func amplify() {
+        print("Amplifying with a Fishman Loudbox")
+    }
+}
+
+// The Abstract Factory
+protocol GuitarFactory {
+    func createGuitar() -> Guitar
+    func createGuitarAmp() -> GuitarAmp
+}
+
+// The Concrete Factory for Electric Guitar
+class ElectricGuitarFactory: GuitarFactory {
+    func createGuitar() -> Guitar {
+        return ElectricGuitar()
+    }
+
+    func createGuitarAmp() -> GuitarAmp {
+        return FenderTwinReverb()
+    }
+}
+
+// The Concrete Factory for Acoustic Guitar
+class AcousticGuitarFactory: GuitarFactory {
+    func createGuitar() -> Guitar {
+        return AcousticGuitar()
+    }
+
+    func createGuitarAmp() -> GuitarAmp {
+        return FishmanLoudbox()
+    }
+}
+
+// Client code
+let electricGuitarFactory: GuitarFactory = ElectricGuitarFactory()
+let electricGuitar: Guitar = electricGuitarFactory.createGuitar()
+let electricAmp: GuitarAmp = electricGuitarFactory.createGuitarAmp()
+electricGuitar.play()
+electricAmp.amplify() // Output: Amplifying with a Fender Twin Reverb
+
+let acousticGuitarFactory: GuitarFactory = AcousticGuitarFactory()
+let acousticGuitar: Guitar = acousticGuitarFactory.createGuitar()
+let acousticAmp: GuitarAmp = acousticGuitarFactory.createGuitarAmp()
+acousticGuitar.play()
+acousticAmp.amplify() // Output: Amplifying with a Fishman Loudbox
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+from abc import ABC, abstractmethod
+
+# The Abstract Product for Guitar
+class Guitar(ABC):
+    @abstractmethod
+    def play(self):
+        pass
+
+# The Concrete Products for Guitar
+class ElectricGuitar(Guitar):
+    def play(self):
+        print("Playing an Electric Guitar")
+
+class AcousticGuitar(Guitar):
+    def play(self):
+        print("Playing an Acoustic Guitar")
+
+# The Abstract Product for Guitar Amp
+class GuitarAmp(ABC):
+    @abstractmethod
+    def amplify(self):
+        pass
+
+# The Concrete Products for Guitar Amp
+class FenderTwinReverb(GuitarAmp):
+    def amplify(self):
+        print("Amplifying with a Fender Twin Reverb")
+
+class FishmanLoudbox(GuitarAmp):
+    def amplify(self):
+        print("Amplifying with a Fishman Loudbox")
+
+# The Abstract Factory
+class GuitarFactory(ABC):
+    @abstractmethod
+    def create_guitar(self):
+        pass
+
+    @abstractmethod
+    def create_guitar_amp(self):
+        pass
+
+# The Concrete Factory for Electric Guitar
+class ElectricGuitarFactory(GuitarFactory):
+    def create_guitar(self):
+        return ElectricGuitar()
+
+    def create_guitar_amp(self):
+        return FenderTwinReverb()
+
+# The Concrete Factory for Acoustic Guitar
+class AcousticGuitarFactory(GuitarFactory):
+    def create_guitar(self):
+        return AcousticGuitar()
+
+    def create_guitar_amp(self):
+        return FishmanLoudbox()
+
+# Client code
+electric_guitar_factory = ElectricGuitarFactory()
+electric_guitar = electric_guitar_factory.create_guitar()
+electric_amp = electric_guitar_factory.create_guitar_amp()
+electric_guitar.play()
+electric_amp.amplify()  # Output: Amplifying with a Fender Twin Reverb
+
+acoustic_guitar_factory = AcousticGuitarFactory()
+acoustic_guitar = acoustic_guitar_factory.create_guitar()
+acoustic_amp = acoustic_guitar_factory.create_guitar_amp()
+acoustic_guitar.play()
+acoustic_amp.amplify()  # Output: Amplifying with a Fishman Loudbox
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Abstract Factory design pattern allows for the creation of families of related or dependent objects without specifying their concrete classes. This promotes flexibility and scalability in your code, making it easier to introduce new products without modifying existing code.

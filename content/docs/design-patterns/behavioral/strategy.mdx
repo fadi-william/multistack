@@ -1,0 +1,360 @@
+---
+title: "Strategy"
+description: "The Strategy design pattern helps you define a family of algorithms, encapsulate each one in its own class, and make them interchangeable."
+---
+
+The Strategy design pattern helps you define a family of algorithms, encapsulate each one in its own class, and make them interchangeable. Instead of hardcoding an algorithm in a class, you extract it into a separate strategy object. This keeps the context class independent of the algorithm implementation. As a result, you can switch algorithms at runtime and add new ones without modifying the context.
+
+## Key Concepts
+
+- Strategy: The interface that declares the algorithm method used by the Context.
+- Concrete Strategy: The class that implements a specific algorithm.
+- Context: The class that uses a Strategy and can switch between different strategies at runtime.
+
+## Benefits
+
+- It defines a family of interchangeable algorithms.
+- It allows adding new strategies without changing the context class.
+
+## Example
+
+Let's make the Strategy pattern more concrete with a practical example. Imagine we have a guitar tuner that supports different tuning algorithms like chromatic, standard E, and drop D. By using the Strategy, we can switch tuning algorithms at runtime without modifying the tuner.
+
+The diagram below illustrates how the Strategy pattern is applied in our tuning scenario: the `Guitar` uses a `TuningStrategy` interface, and different implementations (`ChromaticTuning`, `StandardETuning`, `DropDTuning`) can be swapped at runtime:
+
+<Mermaid chart={"classDiagram\n    class TuningStrategy {\n        <<interface>>\n        +tune(Guitar)\n    }\n    class ChromaticTuning {\n        +tune(Guitar)\n    }\n    class StandardETuning {\n        +tune(Guitar)\n    }\n    class DropDTuning {\n        +tune(Guitar)\n    }\n    class Guitar {\n        -tuningStrategy: TuningStrategy\n        +setTuningStrategy(TuningStrategy)\n        +tune()\n    }\n\n    TuningStrategy <|.. ChromaticTuning\n    TuningStrategy <|.. StandardETuning\n    TuningStrategy <|.. DropDTuning\n    Guitar o-- TuningStrategy"} />
+
+Now, let's see how this pattern comes to life in code by implementing a guitar tuner with interchangeable tuning strategies.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Strategy interface
+interface TuningStrategy {
+    void tune(Guitar guitar);
+}
+
+// The Concrete strategies
+class ChromaticTuning implements TuningStrategy {
+    @Override
+    public void tune(Guitar guitar) {
+        System.out.println("Tuning guitar chromatically.");
+        // Implementation for chromatic tuning
+    }
+}
+
+class StandardETuning implements TuningStrategy {
+    @Override
+    public void tune(Guitar guitar) {
+        System.out.println("Tuning guitar to Standard E.");
+        // Implementation for Standard E tuning
+    }
+}
+
+class DropDTuning implements TuningStrategy {
+    @Override
+    public void tune(Guitar guitar) {
+        System.out.println("Tuning guitar to Drop D.");
+        // Implementation for Drop D tuning
+    }
+}
+
+// The Context
+class Guitar {
+    private TuningStrategy tuningStrategy;
+
+    public Guitar(TuningStrategy tuningStrategy) {
+        this.tuningStrategy = tuningStrategy;
+    }
+
+    public void setTuningStrategy(TuningStrategy tuningStrategy) {
+        this.tuningStrategy = tuningStrategy;
+    }
+
+    public void tune() {
+        tuningStrategy.tune(this);
+    }
+
+    public static void main(String[] args) {
+        Guitar guitar = new Guitar(new StandardETuning());
+        guitar.tune();
+
+        guitar.setTuningStrategy(new DropDTuning());
+        guitar.tune();
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Strategy interface
+interface TuningStrategy {
+    fun tune(guitar: Guitar)
+}
+
+// The Concrete strategies
+class ChromaticTuning : TuningStrategy {
+    override fun tune(guitar: Guitar) {
+        println("Tuning guitar chromatically.")
+        // Implementation for chromatic tuning
+    }
+}
+
+class StandardETuning : TuningStrategy {
+    override fun tune(guitar: Guitar) {
+        println("Tuning guitar to Standard E.")
+        // Implementation for Standard E tuning
+    }
+}
+
+class DropDTuning : TuningStrategy {
+    override fun tune(guitar: Guitar) {
+        println("Tuning guitar to Drop D.")
+        // Implementation for Drop D tuning
+    }
+}
+
+// The Context
+class Guitar(private var tuningStrategy: TuningStrategy) {
+
+    fun setTuningStrategy(tuningStrategy: TuningStrategy) {
+        this.tuningStrategy = tuningStrategy
+    }
+
+    fun tune() {
+        tuningStrategy.tune(this)
+    }
+}
+
+fun main() {
+    val guitar = Guitar(StandardETuning())
+    guitar.tune()
+
+    guitar.setTuningStrategy(DropDTuning())
+    guitar.tune()
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Strategy interface
+interface TuningStrategy {
+    tune(guitar: Guitar): void;
+}
+
+// The Concrete strategies
+class ChromaticTuning implements TuningStrategy {
+    tune(guitar: Guitar): void {
+        console.log("Tuning guitar chromatically.");
+        // Implementation for chromatic tuning
+    }
+}
+
+class StandardETuning implements TuningStrategy {
+    tune(guitar: Guitar): void {
+        console.log("Tuning guitar to Standard E.");
+        // Implementation for Standard E tuning
+    }
+}
+
+class DropDTuning implements TuningStrategy {
+    tune(guitar: Guitar): void {
+        console.log("Tuning guitar to Drop D.");
+        // Implementation for Drop D tuning
+    }
+}
+
+// The Context
+class Guitar {
+    private tuningStrategy: TuningStrategy;
+
+    constructor(tuningStrategy: TuningStrategy) {
+        this.tuningStrategy = tuningStrategy;
+    }
+
+    public setTuningStrategy(tuningStrategy: TuningStrategy): void {
+        this.tuningStrategy = tuningStrategy;
+    }
+
+    public tune(): void {
+        this.tuningStrategy.tune(this);
+    }
+}
+
+// Client
+const guitar = new Guitar(new StandardETuning());
+guitar.tune();
+
+guitar.setTuningStrategy(new DropDTuning());
+guitar.tune();
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Strategy interface
+abstract class TuningStrategy {
+    void tune(Guitar guitar);
+}
+
+// The Concrete strategies
+class ChromaticTuning implements TuningStrategy {
+    @override
+    void tune(Guitar guitar) {
+        print("Tuning guitar chromatically.");
+        // Implementation for chromatic tuning
+    }
+}
+
+class StandardETuning implements TuningStrategy {
+    @override
+    void tune(Guitar guitar) {
+        print("Tuning guitar to Standard E.");
+        // Implementation for Standard E tuning
+    }
+}
+
+class DropDTuning implements TuningStrategy {
+    @override
+    void tune(Guitar guitar) {
+        print("Tuning guitar to Drop D.");
+        // Implementation for Drop D tuning
+    }
+}
+
+// The Context
+class Guitar {
+    TuningStrategy tuningStrategy;
+
+    Guitar(this.tuningStrategy);
+
+    void setTuningStrategy(TuningStrategy tuningStrategy) {
+        this.tuningStrategy = tuningStrategy;
+    }
+
+    void tune() {
+        tuningStrategy.tune(this);
+    }
+}
+
+void main() {
+    Guitar guitar = Guitar(StandardETuning());
+    guitar.tune();
+
+    guitar.setTuningStrategy(DropDTuning());
+    guitar.tune();
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Strategy protocol
+protocol TuningStrategy {
+    func tune(guitar: Guitar)
+}
+
+// The Concrete strategies
+class ChromaticTuning: TuningStrategy {
+    func tune(guitar: Guitar) {
+        print("Tuning guitar chromatically.")
+        // Implementation for chromatic tuning
+    }
+}
+
+class StandardETuning: TuningStrategy {
+    func tune(guitar: Guitar) {
+        print("Tuning guitar to Standard E.")
+        // Implementation for Standard E tuning
+    }
+}
+
+class DropDTuning: TuningStrategy {
+    func tune(guitar: Guitar) {
+        print("Tuning guitar to Drop D.")
+        // Implementation for Drop D tuning
+    }
+}
+
+// The Context
+class Guitar {
+    var tuningStrategy: TuningStrategy
+
+    init(tuningStrategy: TuningStrategy) {
+        self.tuningStrategy = tuningStrategy
+    }
+
+    func setTuningStrategy(tuningStrategy: TuningStrategy) {
+        self.tuningStrategy = tuningStrategy
+    }
+
+    func tune() {
+        tuningStrategy.tune(guitar: self)
+    }
+}
+
+// Client
+let guitar = Guitar(tuningStrategy: StandardETuning())
+guitar.tune()
+
+guitar.setTuningStrategy(tuningStrategy: DropDTuning())
+guitar.tune()
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Strategy interface
+class TuningStrategy:
+    def tune(self, guitar):
+        pass
+
+# The Concrete strategies
+class ChromaticTuning(TuningStrategy):
+    def tune(self, guitar):
+        print("Tuning guitar chromatically.")
+        # Implementation for chromatic tuning
+
+class StandardETuning(TuningStrategy):
+    def tune(self, guitar):
+        print("Tuning guitar to Standard E.")
+        # Implementation for Standard E tuning
+
+class DropDTuning(TuningStrategy):
+    def tune(self, guitar):
+        print("Tuning guitar to Drop D.")
+        # Implementation for Drop D tuning
+
+# The Context
+class Guitar:
+    def __init__(self, tuning_strategy):
+        self.tuning_strategy = tuning_strategy
+
+    def set_tuning_strategy(self, tuning_strategy):
+        self.tuning_strategy = tuning_strategy
+
+    def tune(self):
+        self.tuning_strategy.tune(self)
+
+# Client
+guitar = Guitar(StandardETuning())
+guitar.tune()
+
+guitar.set_tuning_strategy(DropDTuning())
+guitar.tune()
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Strategy pattern allows you to define a family of algorithms, encapsulate each one, and make them interchangeable. Strategy lets the algorithm vary independently from clients that use it.

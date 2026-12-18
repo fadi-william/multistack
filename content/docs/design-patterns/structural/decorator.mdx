@@ -1,0 +1,384 @@
+---
+title: "Decorator"
+description: "The Decorator design pattern helps you attach additional behaviors to objects dynamically without affecting other objects of the same class."
+---
+
+The Decorator design pattern helps you attach additional behaviors to objects dynamically without affecting other objects of the same class. Instead of using inheritance to extend functionality, you wrap the original object with decorator objects that add new behaviors. This keeps the original class unchanged while allowing flexible combinations of behaviors. As a result, you can stack multiple decorators to compose complex functionality at runtime.
+
+## Key Concepts
+
+- Component: The interface defining the object to which additional responsibilities can be attached.
+- Concrete Component: The base object to which decorators can add behavior.
+- Decorator: The abstract class that implements the Component interface and wraps a Component object.
+- Concrete Decorators: The classes that extend the Decorator and add specific behaviors.
+
+## Benefits
+
+- It allows adding new behaviors without modifying existing classes (Open/Closed Principle).
+- It enables flexible combinations of behaviors that can be added or removed at runtime.
+
+## Example
+
+Let's make the Decorator pattern more concrete with a practical example. Imagine we have a guitar amplifier that we want to enhance with various effects like reverb and chorus. By using the Decorator, we can wrap the amplifier with effect decorators and stack them in any combination.
+
+The diagram below illustrates how the Decorator pattern is applied in our amplifier scenario: decorators like `ReverbDecorator` and `ChorusDecorator` wrap the base `CleanAmplifier`, each adding their own effect while maintaining the same interface:
+
+<Mermaid chart={"classDiagram\n    class Amplifier {\n        <<interface>>\n        +play() String\n    }\n    class CleanAmplifier {\n        +play() String\n    }\n    class AmplifierDecorator {\n        <<abstract>>\n        #amplifier: Amplifier\n        +play() String\n    }\n    class ReverbDecorator {\n        +play() String\n    }\n    class ChorusDecorator {\n        +play() String\n    }\n\n    Amplifier <|.. CleanAmplifier\n    Amplifier <|.. AmplifierDecorator\n    AmplifierDecorator o-- Amplifier\n    AmplifierDecorator <|-- ReverbDecorator\n    AmplifierDecorator <|-- ChorusDecorator"} />
+
+Now, let's see how this pattern comes to life in code by implementing an amplifier that can be dynamically enhanced with effect decorators.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Component
+interface Amplifier {
+    String play();
+}
+
+// The Concrete Component
+class CleanAmplifier implements Amplifier {
+    @Override
+    public String play() {
+        return "Clean amplifier sound";
+    }
+}
+
+// The Decorator
+abstract class AmplifierDecorator implements Amplifier {
+    protected Amplifier amplifier;
+
+    public AmplifierDecorator(Amplifier amplifier) {
+        this.amplifier = amplifier;
+    }
+
+    @Override
+    public String play() {
+        return amplifier.play();
+    }
+}
+
+// The Concrete Decorator
+class ReverbDecorator extends AmplifierDecorator {
+    public ReverbDecorator(Amplifier amplifier) {
+        super(amplifier);
+    }
+
+    @Override
+    public String play() {
+        return super.play() + " with reverb";
+    }
+}
+
+// The Concrete Decorator
+class ChorusDecorator extends AmplifierDecorator {
+    public ChorusDecorator(Amplifier amplifier) {
+        super(amplifier);
+    }
+
+    @Override
+    public String play() {
+        return super.play() + " with chorus";
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        Amplifier cleanAmp = new CleanAmplifier();
+        System.out.println(cleanAmp.play()); // Output: Clean amplifier sound
+
+        Amplifier reverbAmp = new ReverbDecorator(cleanAmp);
+        System.out.println(reverbAmp.play()); // Output: Clean amplifier sound with reverb
+
+        Amplifier chorusReverbAmp = new ChorusDecorator(reverbAmp);
+        System.out.println(chorusReverbAmp.play()); // Output: Clean amplifier sound with reverb with chorus
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Component
+interface Amplifier {
+    fun play(): String
+}
+
+// The Concrete Component
+class CleanAmplifier : Amplifier {
+    override fun play(): String {
+        return "Clean amplifier sound"
+    }
+}
+
+// The Decorator
+abstract class AmplifierDecorator(private val amplifier: Amplifier) : Amplifier {
+    override fun play(): String {
+        return amplifier.play()
+    }
+}
+
+// The Concrete Decorator
+class ReverbDecorator(amplifier: Amplifier) : AmplifierDecorator(amplifier) {
+    override fun play(): String {
+        return super.play() + " with reverb"
+    }
+}
+
+// The Concrete Decorator
+class ChorusDecorator(amplifier: Amplifier) : AmplifierDecorator(amplifier) {
+    override fun play(): String {
+        return super.play() + " with chorus"
+    }
+}
+
+// Client
+fun main() {
+    val cleanAmp: Amplifier = CleanAmplifier()
+    println(cleanAmp.play()) // Output: Clean amplifier sound
+
+    val reverbAmp: Amplifier = ReverbDecorator(cleanAmp)
+    println(reverbAmp.play()) // Output: Clean amplifier sound with reverb
+
+    val chorusReverbAmp: Amplifier = ChorusDecorator(reverbAmp)
+    println(chorusReverbAmp.play()) // Output: Clean amplifier sound with reverb with chorus
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Component
+interface Amplifier {
+    play(): string;
+}
+
+// The Concrete Component
+class CleanAmplifier implements Amplifier {
+    play(): string {
+        return "Clean amplifier sound";
+    }
+}
+
+// The Decorator
+abstract class AmplifierDecorator implements Amplifier {
+    protected amplifier: Amplifier;
+
+    constructor(amplifier: Amplifier) {
+        this.amplifier = amplifier;
+    }
+
+    play(): string {
+        return this.amplifier.play();
+    }
+}
+
+// The Concrete Decorator
+class ReverbDecorator extends AmplifierDecorator {
+    constructor(amplifier: Amplifier) {
+        super(amplifier);
+    }
+
+    play(): string {
+        return super.play() + " with reverb";
+    }
+}
+
+// The Concrete Decorator
+class ChorusDecorator extends AmplifierDecorator {
+    constructor(amplifier: Amplifier) {
+        super(amplifier);
+    }
+
+    play(): string {
+        return super.play() + " with chorus";
+    }
+}
+
+// Client
+function main() {
+    const cleanAmp: Amplifier = new CleanAmplifier();
+    console.log(cleanAmp.play()); // Output: Clean amplifier sound
+
+    const reverbAmp: Amplifier = new ReverbDecorator(cleanAmp);
+    console.log(reverbAmp.play()); // Output: Clean amplifier sound with reverb
+
+    const chorusReverbAmp: Amplifier = new ChorusDecorator(reverbAmp);
+    console.log(chorusReverbAmp.play()); // Output: Clean amplifier sound with reverb with chorus
+}
+
+main();
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Component
+abstract class Amplifier {
+  String play();
+}
+
+// The Concrete Component
+class CleanAmplifier implements Amplifier {
+  @override
+  String play() {
+    return "Clean amplifier sound";
+  }
+}
+
+// The Decorator
+abstract class AmplifierDecorator implements Amplifier {
+  final Amplifier amplifier;
+
+  AmplifierDecorator(this.amplifier);
+
+  @override
+  String play() {
+    return amplifier.play();
+  }
+}
+
+// The Concrete Decorator
+class ReverbDecorator extends AmplifierDecorator {
+  ReverbDecorator(Amplifier amplifier) : super(amplifier);
+
+  @override
+  String play() {
+    return super.play() + " with reverb";
+  }
+}
+
+// The Concrete Decorator
+class ChorusDecorator extends AmplifierDecorator {
+  ChorusDecorator(Amplifier amplifier) : super(amplifier);
+
+  @override
+  String play() {
+    return super.play() + " with chorus";
+  }
+}
+
+// Client
+void main() {
+  Amplifier cleanAmp = CleanAmplifier();
+  print(cleanAmp.play()); // Output: Clean amplifier sound
+
+  Amplifier reverbAmp = ReverbDecorator(cleanAmp);
+  print(reverbAmp.play()); // Output: Clean amplifier sound with reverb
+
+  Amplifier chorusReverbAmp = ChorusDecorator(reverbAmp);
+  print(chorusReverbAmp.play()); // Output: Clean amplifier sound with reverb with chorus
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Component
+protocol Amplifier {
+    func play() -> String
+}
+
+// The Concrete Component
+class CleanAmplifier: Amplifier {
+    func play() -> String {
+        return "Clean amplifier sound"
+    }
+}
+
+// The Decorator
+class AmplifierDecorator: Amplifier {
+    private let amplifier: Amplifier
+
+    init(amplifier: Amplifier) {
+        self.amplifier = amplifier
+    }
+
+    func play() -> String {
+        return amplifier.play()
+    }
+}
+
+// The Concrete Decorator
+class ReverbDecorator: AmplifierDecorator {
+    override func play() -> String {
+        return super.play() + " with reverb"
+    }
+}
+
+// The Concrete Decorator
+class ChorusDecorator: AmplifierDecorator {
+    override func play() -> String {
+        return super.play() + " with chorus"
+    }
+}
+
+// Client
+func main() {
+    let cleanAmp: Amplifier = CleanAmplifier()
+    print(cleanAmp.play()) // Output: Clean amplifier sound
+
+    let reverbAmp: Amplifier = ReverbDecorator(amplifier: cleanAmp)
+    print(reverbAmp.play()) // Output: Clean amplifier sound with reverb
+
+    let chorusReverbAmp: Amplifier = ChorusDecorator(amplifier: reverbAmp)
+    print(chorusReverbAmp.play()) // Output: Clean amplifier sound with reverb with chorus
+}
+
+main()
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Component
+class Amplifier:
+    def play(self):
+        pass
+
+# The Concrete Component
+class CleanAmplifier(Amplifier):
+    def play(self):
+        return "Clean amplifier sound"
+
+# The Decorator
+class AmplifierDecorator(Amplifier):
+    def __init__(self, amplifier):
+        self.amplifier = amplifier
+
+    def play(self):
+        return self.amplifier.play()
+
+# The Concrete Decorator
+class ReverbDecorator(AmplifierDecorator):
+    def play(self):
+        return super().play() + " with reverb"
+
+# The Concrete Decorator
+class ChorusDecorator(AmplifierDecorator):
+    def play(self):
+        return super().play() + " with chorus"
+
+# Client
+clean_amp = CleanAmplifier()
+print(clean_amp.play())  # Output: Clean amplifier sound
+
+reverb_amp = ReverbDecorator(clean_amp)
+print(reverb_amp.play())  # Output: Clean amplifier sound with reverb
+
+chorus_reverb_amp = ChorusDecorator(reverb_amp)
+print(chorus_reverb_amp.play())  # Output: Clean amplifier sound with reverb with chorus
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Decorator pattern allows you to add responsibilities to objects dynamically. It provides a flexible alternative to subclassing for extending functionality, as you can add or remove decorators at runtime to compose different combinations of behaviors. This pattern is particularly useful when you need to support multiple combinations of optional features and want to avoid class explosion.

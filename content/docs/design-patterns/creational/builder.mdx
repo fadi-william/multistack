@@ -1,0 +1,333 @@
+---
+title: "Builder"
+description: "The Builder design pattern helps you construct complex objects step by step."
+---
+
+The Builder design pattern helps you construct complex objects step by step. Instead of using a constructor with many parameters, you use a builder that assembles the object piece by piece. This keeps the construction logic separate from the object's representation, allowing the same construction process to create different configurations. As a result, you can create objects with many optional parameters cleanly, without needing multiple constructor overloads.
+
+## Key Concepts
+
+- Builder: The interface or abstract class that defines the methods for creating parts of the product.
+- Concrete Builder: The class that implements the builder interface to construct and assemble the parts of the product.
+- Director: The class that constructs an object using the builder interface.
+- Product: The complex object that is being built.
+
+## Benefits
+
+- It provides a clear separation between the construction and representation of an object.
+- It allows for the creation of different representations of an object using the same construction process.
+
+## Example
+
+Let's make the Builder pattern more concrete with a practical example. Imagine we want to build different types of guitars with various attributes like brand, model, and type. By using the Builder, we can construct these guitar objects step by step with a fluent interface, making the code readable and flexible.
+
+The diagram below illustrates how the Builder pattern is applied in our guitar scenario: the `GuitarBuilder` provides setter methods that return the builder itself, enabling method chaining, and a `build()` method that creates the final `Guitar` object:
+
+<Mermaid chart={"classDiagram\n    class Guitar {\n        -brand: String\n        -model: String\n        -type: String\n        +toString() String\n    }\n    class GuitarBuilder {\n        -brand: String\n        -model: String\n        -type: String\n        +setBrand(String) GuitarBuilder\n        +setModel(String) GuitarBuilder\n        +setType(String) GuitarBuilder\n        +build() Guitar\n    }\n\n    GuitarBuilder ..> Guitar : builds"} />
+
+Now, let's see how this pattern comes to life in code by implementing a guitar builder that constructs guitars with various attributes using the Builder approach.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Product
+class Guitar {
+    private String brand;
+    private String model;
+    private String type;
+
+    public Guitar(String brand, String model, String type) {
+        this.brand = brand;
+        this.model = model;
+        this.type = type;
+    }
+
+    @Override
+    public String toString() {
+        return "Guitar [Brand: " + brand + ", Model: " + model + ", Type: " + type + "]";
+    }
+}
+
+// The Builder
+class GuitarBuilder {
+    private String brand;
+    private String model;
+    private String type;
+
+    public GuitarBuilder setBrand(String brand) {
+        this.brand = brand;
+        return this;
+    }
+
+    public GuitarBuilder setModel(String model) {
+        this.model = model;
+        return this;
+    }
+
+    public GuitarBuilder setType(String type) {
+        this.type = type;
+        return this;
+    }
+
+    public Guitar build() {
+        return new Guitar(brand, model, type);
+    }
+}
+
+// Client code
+public class Main {
+    public static void main(String[] args) {
+        Guitar guitar = new GuitarBuilder()
+                .setBrand("Fender")
+                .setModel("Stratocaster")
+                .setType("Electric")
+                .build();
+        System.out.println(guitar); // Output: Guitar [Brand: Fender, Model: Stratocaster, Type: Electric]
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Product
+data class Guitar(val brand: String, val model: String, val type: String)
+
+// The Builder
+class GuitarBuilder {
+    private var brand: String = ""
+    private var model: String = ""
+    private var type: String = ""
+
+    fun setBrand(brand: String) = apply { this.brand = brand }
+    fun setModel(model: String) = apply { this.model = model }
+    fun setType(type: String) = apply { this.type = type }
+
+    fun build(): Guitar {
+        return Guitar(brand, model, type)
+    }
+}
+
+// Client code
+fun main() {
+    val guitar = GuitarBuilder()
+        .setBrand("Fender")
+        .setModel("Stratocaster")
+        .setType("Electric")
+        .build()
+    println(guitar) // Output: Guitar(brand=Fender, model=Stratocaster, type=Electric)
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Product
+class Guitar {
+    constructor(public brand: string, public model: string, public type: string) {}
+
+    toString(): string {
+        return `Guitar [Brand: ${this.brand}, Model: ${this.model}, Type: ${this.type}]`;
+    }
+}
+
+// The Builder
+class GuitarBuilder {
+    private brand: string = '';
+    private model: string = '';
+    private type: string = '';
+
+    setBrand(brand: string): this {
+        this.brand = brand;
+        return this;
+    }
+
+    setModel(model: string): this {
+        this.model = model;
+        return this;
+    }
+
+    setType(type: string): this {
+        this.type = type;
+        return this;
+    }
+
+    build(): Guitar {
+        return new Guitar(this.brand, this.model, this.type);
+    }
+}
+
+// Client code
+const guitar = new GuitarBuilder()
+    .setBrand("Fender")
+    .setModel("Stratocaster")
+    .setType("Electric")
+    .build();
+console.log(guitar.toString()); // Output: Guitar [Brand: Fender, Model: Stratocaster, Type: Electric]
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Product
+class Guitar {
+    String brand;
+    String model;
+    String type;
+
+    Guitar(this.brand, this.model, this.type);
+
+    @override
+    String toString() {
+        return 'Guitar [Brand: $brand, Model: $model, Type: $type]';
+    }
+}
+
+// The Builder
+class GuitarBuilder {
+    String _brand = '';
+    String _model = '';
+    String _type = '';
+
+    GuitarBuilder setBrand(String brand) {
+        _brand = brand;
+        return this;
+    }
+
+    GuitarBuilder setModel(String model) {
+        _model = model;
+        return this;
+    }
+
+    GuitarBuilder setType(String type) {
+        _type = type;
+        return this;
+    }
+
+    Guitar build() {
+        return Guitar(_brand, _model, _type);
+    }
+}
+
+// Client code
+void main() {
+    Guitar guitar = GuitarBuilder()
+        .setBrand("Fender")
+        .setModel("Stratocaster")
+        .setType("Electric")
+        .build();
+    print(guitar); // Output: Guitar [Brand: Fender, Model: Stratocaster, Type: Electric]
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Product
+class Guitar {
+    var brand: String
+    var model: String
+    var type: String
+
+    init(brand: String, model: String, type: String) {
+        self.brand = brand
+        self.model = model
+        self.type = type
+    }
+
+    var description: String {
+        return "Guitar [Brand: \(brand), Model: \(model), Type: \(type)]"
+    }
+}
+
+// The Builder
+class GuitarBuilder {
+    private var brand: String = ""
+    private var model: String = ""
+    private var type: String = ""
+
+    func setBrand(_ brand: String) -> GuitarBuilder {
+        self.brand = brand
+        return self
+    }
+
+    func setModel(_ model: String) -> GuitarBuilder {
+        self.model = model
+        return self
+    }
+
+    func setType(_ type: String) -> GuitarBuilder {
+        self.type = type
+        return self
+    }
+
+    func build() -> Guitar {
+        return Guitar(brand: brand, model: model, type: type)
+    }
+}
+
+// Client code
+let guitar = GuitarBuilder()
+    .setBrand("Fender")
+    .setModel("Stratocaster")
+    .setType("Electric")
+    .build()
+print(guitar.description) // Output: Guitar [Brand: Fender, Model: Stratocaster, Type: Electric]
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Product
+class Guitar:
+    def __init__(self, brand, model, type):
+        self.brand = brand
+        self.model = model
+        self.type = type
+
+    def __str__(self):
+        return f"Guitar [Brand: {self.brand}, Model: {self.model}, Type: {self.type}]"
+
+# The Builder
+class GuitarBuilder:
+    def __init__(self):
+        self.brand = ""
+        self.model = ""
+        self.type = ""
+
+    def set_brand(self, brand):
+        self.brand = brand
+        return self
+
+    def set_model(self, model):
+        self.model = model
+        return self
+
+    def set_type(self, type):
+        self.type = type
+        return self
+
+    def build(self):
+        return Guitar(self.brand, self.model, self.type)
+
+# Client code
+guitar = GuitarBuilder()\
+    .set_brand("Fender")\
+    .set_model("Stratocaster")\
+    .set_type("Electric")\
+    .build()
+print(guitar)  # Output: Guitar [Brand: Fender, Model: Stratocaster, Type: Electric]
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Builder design pattern allows for the step-by-step construction of complex objects, providing a clear separation between the construction and representation of an object. This pattern is particularly useful when creating objects with many optional parameters.

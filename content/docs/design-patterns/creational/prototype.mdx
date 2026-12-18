@@ -1,0 +1,225 @@
+---
+title: "Prototype"
+description: "The Prototype design pattern helps you create new objects by cloning existing ones, even complex objects, without coupling to their specific classes."
+---
+
+The Prototype design pattern helps you create new objects by cloning existing ones, even complex objects, without coupling to their specific classes. Instead of instantiating new objects directly, you copy a prototype that already has the desired configuration. This keeps the client code independent from the concrete classes being cloned. As a result, you can create new objects efficiently, especially when the cost of initialization is higher than the cost of copying.
+
+## Key Concepts
+
+- Prototype: The interface that declares a method for cloning itself.
+- Concrete Prototype: The class that implements the Prototype interface and defines the method for cloning.
+
+## Benefits
+
+- It avoids the cost of creating objects from scratch when initialization is expensive or complex.
+- It hides concrete classes from the client, allowing new types to be cloned without changing client code.
+
+## Example
+
+Let's make the Prototype pattern more concrete with a practical example. Imagine we have a guitar with a specific configuration that we want to duplicate. By using the Prototype, we can clone the existing guitar object to create new ones with the same attributes, avoiding the overhead of complex initialization.
+
+The diagram below illustrates how the Prototype pattern is applied in our guitar scenario: the `GuitarPrototype` interface declares a `clone()` method, and the `Guitar` class implements it to create a copy of itself:
+
+<Mermaid chart={"classDiagram\n    class GuitarPrototype {\n        <<interface>>\n        +clone() GuitarPrototype\n    }\n    class Guitar {\n        -brand: String\n        -model: String\n        +clone() GuitarPrototype\n        +toString() String\n    }\n\n    GuitarPrototype <|.. Guitar"} />
+
+Now, let's see how this pattern comes to life in code by implementing a guitar prototype that can be cloned to create new guitar objects.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Prototype interface
+interface GuitarPrototype {
+    GuitarPrototype clone();
+}
+
+// The Concrete Prototype
+class Guitar implements GuitarPrototype {
+    private String brand;
+    private String model;
+
+    public Guitar(String brand, String model) {
+        this.brand = brand;
+        this.model = model;
+    }
+
+    @Override
+    public GuitarPrototype clone() {
+        return new Guitar(this.brand, this.model);
+    }
+
+    @Override
+    public String toString() {
+        return "Guitar [Brand: " + brand + ", Model: " + model + "]";
+    }
+}
+
+// Client code
+public class Main {
+    public static void main(String[] args) {
+        Guitar originalGuitar = new Guitar("Gibson", "Les Paul");
+        Guitar clonedGuitar = (Guitar) originalGuitar.clone();
+        System.out.println(clonedGuitar); // Output: Guitar [Brand: Gibson, Model: Les Paul]
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Prototype interface
+interface GuitarPrototype {
+    fun clone(): GuitarPrototype
+}
+
+// The Concrete Prototype
+class Guitar(private val brand: String, private val model: String) : GuitarPrototype {
+    override fun clone(): GuitarPrototype {
+        return Guitar(brand, model)
+    }
+
+    override fun toString(): String {
+        return "Guitar [Brand: $brand, Model: $model]"
+    }
+}
+
+// Client code
+fun main() {
+    val originalGuitar = Guitar("Gibson", "Les Paul")
+    val clonedGuitar = originalGuitar.clone() as Guitar
+    println(clonedGuitar) // Output: Guitar [Brand: Gibson, Model: Les Paul]
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Prototype interface
+interface GuitarPrototype {
+    clone(): GuitarPrototype;
+}
+
+// The Concrete Prototype
+class Guitar implements GuitarPrototype {
+    constructor(private brand: string, private model: string) {}
+
+    clone(): GuitarPrototype {
+        return new Guitar(this.brand, this.model);
+    }
+
+    toString(): string {
+        return `Guitar [Brand: ${this.brand}, Model: ${this.model}]`;
+    }
+}
+
+// Client code
+const originalGuitar = new Guitar("Gibson", "Les Paul");
+const clonedGuitar = originalGuitar.clone();
+console.log(clonedGuitar.toString()); // Output: Guitar [Brand: Gibson, Model: Les Paul]
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Prototype interface
+abstract class GuitarPrototype {
+    GuitarPrototype clone();
+}
+
+// The Concrete Prototype
+class Guitar implements GuitarPrototype {
+    final String brand;
+    final String model;
+
+    Guitar(this.brand, this.model);
+
+    @override
+    GuitarPrototype clone() {
+        return Guitar(brand, model);
+    }
+
+    @override
+    String toString() {
+        return 'Guitar [Brand: $brand, Model: $model]';
+    }
+}
+
+// Client code
+void main() {
+    Guitar originalGuitar = Guitar("Gibson", "Les Paul");
+    Guitar clonedGuitar = originalGuitar.clone() as Guitar;
+    print(clonedGuitar); // Output: Guitar [Brand: Gibson, Model: Les Paul]
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Prototype protocol
+protocol GuitarPrototype {
+    func clone() -> GuitarPrototype
+}
+
+// The Concrete Prototype
+class Guitar: GuitarPrototype {
+    var brand: String
+    var model: String
+
+    init(brand: String, model: String) {
+        self.brand = brand
+        self.model = model
+    }
+
+    func clone() -> GuitarPrototype {
+        return Guitar(brand: brand, model: model)
+    }
+
+    var description: String {
+        return "Guitar [Brand: \(brand), Model: \(model)]"
+    }
+}
+
+// Client code
+let originalGuitar = Guitar(brand: "Gibson", model: "Les Paul")
+let clonedGuitar = originalGuitar.clone() as! Guitar
+print(clonedGuitar.description) // Output: Guitar [Brand: Gibson, Model: Les Paul]
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Prototype interface
+class GuitarPrototype:
+    def clone(self):
+        raise NotImplementedError
+
+# The Concrete Prototype
+class Guitar(GuitarPrototype):
+    def __init__(self, brand, model):
+        self.brand = brand
+        self.model = model
+
+    def clone(self):
+        return Guitar(self.brand, self.model)
+
+    def __str__(self):
+        return f"Guitar [Brand: {self.brand}, Model: {self.model}]"
+
+# Client code
+original_guitar = Guitar("Gibson", "Les Paul")
+cloned_guitar = original_guitar.clone()
+print(cloned_guitar)  # Output: Guitar [Brand: Gibson, Model: Les Paul]
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Prototype design pattern allows for the creation of new objects by copying an existing object, which can be more efficient than creating new instances from scratch. This pattern is particularly useful when the cost of instantiation is high or when the objects are complex.

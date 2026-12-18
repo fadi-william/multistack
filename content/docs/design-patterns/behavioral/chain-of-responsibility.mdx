@@ -1,0 +1,400 @@
+---
+title: "Chain of Responsibility"
+description: "The Chain of Responsibility design pattern helps you pass requests along a chain of handlers where each handler decides whether to process the request or pass it along."
+---
+
+The Chain of Responsibility design pattern helps you pass requests along a chain of handlers where each handler decides whether to process the request or pass it along. Instead of coupling the sender to a specific receiver, you build a chain of potential handlers. This keeps the sender decoupled from the receivers and allows you to change the chain dynamically. As a result, you can add, remove, or reorder handlers without modifying the client code.
+
+## Key Concepts
+
+- Handler: The interface that defines a method for handling requests and a reference to the next handler.
+- Concrete Handler: The class that implements the handler interface and decides whether to handle or pass the request.
+- Client: The class that initiates the request and relies on the chain to process it.
+
+## Benefits
+
+- It reduces coupling between the sender and receiver of a request.
+- It adds flexibility in assigning responsibilities dynamically.
+
+## Example
+
+Let's make the Chain of Responsibility pattern more concrete with a practical example. Imagine we have a guitar setup process where different technicians handle different aspects—strings, intonation, action—based on their expertise. By using the Chain of Responsibility, each handler processes what it can and passes the rest along.
+
+The diagram below illustrates how the Chain of Responsibility pattern is applied in our guitar setup scenario: each handler (`StringSetupHandler`, `IntonationSetupHandler`) either processes the request or passes it to the next handler in the chain:
+
+<Mermaid chart={"classDiagram\n    class SetupHandler {\n        <<interface>>\n        +setNextHandler(SetupHandler)\n        +handleSetup(String)\n    }\n    class StringSetupHandler {\n        -nextHandler: SetupHandler\n        +setNextHandler(SetupHandler)\n        +handleSetup(String)\n    }\n    class IntonationSetupHandler {\n        -nextHandler: SetupHandler\n        +setNextHandler(SetupHandler)\n        +handleSetup(String)\n    }\n\n    SetupHandler <|.. StringSetupHandler\n    SetupHandler <|.. IntonationSetupHandler\n    StringSetupHandler o-- SetupHandler : next\n    IntonationSetupHandler o-- SetupHandler : next"} />
+
+Now, let's see how this pattern comes to life in code by implementing a guitar setup chain where each handler processes specific setup tasks.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Handler interface
+interface SetupHandler {
+    void setNextHandler(SetupHandler handler);
+    void handleSetup(String setupType);
+}
+
+// The Concrete handler for string setup
+class StringSetupHandler implements SetupHandler {
+    private SetupHandler nextHandler;
+
+    @Override
+    public void setNextHandler(SetupHandler handler) {
+        this.nextHandler = handler;
+    }
+
+    @Override
+    public void handleSetup(String setupType) {
+        if (setupType.equals("Strings")) {
+            System.out.println("String setup handled by StringSetupHandler.");
+        } else if (nextHandler != null) {
+            nextHandler.handleSetup(setupType);
+        } else {
+            System.out.println("Cannot handle this type of setup.");
+        }
+    }
+}
+
+// The Concrete handler for intonation setup
+class IntonationSetupHandler implements SetupHandler {
+    private SetupHandler nextHandler;
+
+    @Override
+    public void setNextHandler(SetupHandler handler) {
+        this.nextHandler = handler;
+    }
+
+    @Override
+    public void handleSetup(String setupType) {
+        if (setupType.equals("Intonation")) {
+            System.out.println("Intonation setup handled by IntonationSetupHandler.");
+        } else if (nextHandler != null) {
+            nextHandler.handleSetup(setupType);
+        } else {
+            System.out.println("Cannot handle this type of setup.");
+        }
+    }
+}
+
+// Client code
+public class Main {
+    public static void main(String[] args) {
+        SetupHandler stringHandler = new StringSetupHandler();
+        SetupHandler intonationHandler = new IntonationSetupHandler();
+
+        stringHandler.setNextHandler(intonationHandler);
+
+        stringHandler.handleSetup("Strings"); // Output: String setup handled by StringSetupHandler.
+        stringHandler.handleSetup("Intonation"); // Output: Intonation setup handled by IntonationSetupHandler.
+        stringHandler.handleSetup("Action"); // Output: Cannot handle this type of setup.
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Handler interface
+interface SetupHandler {
+    fun setNextHandler(handler: SetupHandler)
+    fun handleSetup(setupType: String)
+}
+
+// The Concrete handler for string setup
+class StringSetupHandler : SetupHandler {
+    private var nextHandler: SetupHandler? = null
+
+    override fun setNextHandler(handler: SetupHandler) {
+        this.nextHandler = handler
+    }
+
+    override fun handleSetup(setupType: String) {
+        if (setupType == "Strings") {
+            println("String setup handled by StringSetupHandler.")
+        } else if (nextHandler != null) {
+            nextHandler?.handleSetup(setupType)
+        } else {
+            println("Cannot handle this type of setup.")
+        }
+    }
+}
+
+// The Concrete handler for intonation setup
+class IntonationSetupHandler : SetupHandler {
+    private var nextHandler: SetupHandler? = null
+
+    override fun setNextHandler(handler: SetupHandler) {
+        this.nextHandler = handler
+    }
+
+    override fun handleSetup(setupType: String) {
+        if (setupType == "Intonation") {
+            println("Intonation setup handled by IntonationSetupHandler.")
+        } else if (nextHandler != null) {
+            nextHandler?.handleSetup(setupType)
+        } else {
+            println("Cannot handle this type of setup.")
+        }
+    }
+}
+
+// Client code
+fun main() {
+    val stringHandler = StringSetupHandler()
+    val intonationHandler = IntonationSetupHandler()
+
+    stringHandler.setNextHandler(intonationHandler)
+
+    stringHandler.handleSetup("Strings") // Output: String setup handled by StringSetupHandler.
+    stringHandler.handleSetup("Intonation") // Output: Intonation setup handled by IntonationSetupHandler.
+    stringHandler.handleSetup("Action") // Output: Cannot handle this type of setup.
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Handler interface
+interface SetupHandler {
+    setNextHandler(handler: SetupHandler): void;
+    handleSetup(setupType: string): void;
+}
+
+// The Concrete handler for string setup
+class StringSetupHandler implements SetupHandler {
+    private nextHandler: SetupHandler | null = null;
+
+    setNextHandler(handler: SetupHandler): void {
+        this.nextHandler = handler;
+    }
+
+    handleSetup(setupType: string): void {
+        if (setupType === "Strings") {
+            console.log("String setup handled by StringSetupHandler.");
+        } else if (this.nextHandler !== null) {
+            this.nextHandler.handleSetup(setupType);
+        } else {
+            console.log("Cannot handle this type of setup.");
+        }
+    }
+}
+
+// The Concrete handler for intonation setup
+class IntonationSetupHandler implements SetupHandler {
+    private nextHandler: SetupHandler | null = null;
+
+    setNextHandler(handler: SetupHandler): void {
+        this.nextHandler = handler;
+    }
+
+    handleSetup(setupType: string): void {
+        if (setupType === "Intonation") {
+            console.log("Intonation setup handled by IntonationSetupHandler.");
+        } else if (this.nextHandler !== null) {
+            this.nextHandler.handleSetup(setupType);
+        } else {
+            console.log("Cannot handle this type of setup.");
+        }
+    }
+}
+
+// Client code
+const stringHandler = new StringSetupHandler();
+const intonationHandler = new IntonationSetupHandler();
+
+stringHandler.setNextHandler(intonationHandler);
+
+stringHandler.handleSetup("Strings"); // Output: String setup handled by StringSetupHandler.
+stringHandler.handleSetup("Intonation"); // Output: Intonation setup handled by IntonationSetupHandler.
+stringHandler.handleSetup("Action"); // Output: Cannot handle this type of setup.
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Handler interface
+abstract class SetupHandler {
+    void setNextHandler(SetupHandler handler);
+    void handleSetup(String setupType);
+}
+
+// The Concrete handler for string setup
+class StringSetupHandler implements SetupHandler {
+    SetupHandler? nextHandler;
+
+    @override
+    void setNextHandler(SetupHandler handler) {
+        this.nextHandler = handler;
+    }
+
+    @override
+    void handleSetup(String setupType) {
+        if (setupType == "Strings") {
+            print("String setup handled by StringSetupHandler.");
+        } else if (nextHandler != null) {
+            nextHandler!.handleSetup(setupType);
+        } else {
+            print("Cannot handle this type of setup.");
+        }
+    }
+}
+
+// The Concrete handler for intonation setup
+class IntonationSetupHandler implements SetupHandler {
+    SetupHandler? nextHandler;
+
+    @override
+    void setNextHandler(SetupHandler handler) {
+        this.nextHandler = handler;
+    }
+
+    @override
+    void handleSetup(String setupType) {
+        if (setupType == "Intonation") {
+            print("Intonation setup handled by IntonationSetupHandler.");
+        } else if (nextHandler != null) {
+            nextHandler!.handleSetup(setupType);
+        } else {
+            print("Cannot handle this type of setup.");
+        }
+    }
+}
+
+// Client code
+void main() {
+    SetupHandler stringHandler = StringSetupHandler();
+    SetupHandler intonationHandler = IntonationSetupHandler();
+
+    stringHandler.setNextHandler(intonationHandler);
+
+    stringHandler.handleSetup("Strings"); // Output: String setup handled by StringSetupHandler.
+    stringHandler.handleSetup("Intonation"); // Output: Intonation setup handled by IntonationSetupHandler.
+    stringHandler.handleSetup("Action"); // Output: Cannot handle this type of setup.
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Handler protocol
+protocol SetupHandler {
+    func setNextHandler(handler: SetupHandler?)
+    func handleSetup(setupType: String)
+}
+
+// The Concrete handler for string setup
+class StringSetupHandler: SetupHandler {
+    private var nextHandler: SetupHandler?
+
+    func setNextHandler(handler: SetupHandler?) {
+        self.nextHandler = handler
+    }
+
+    func handleSetup(setupType: String) {
+        if setupType == "Strings" {
+            print("String setup handled by StringSetupHandler.")
+        } else if nextHandler != nil {
+            nextHandler?.handleSetup(setupType: setupType)
+        } else {
+            print("Cannot handle this type of setup.")
+        }
+    }
+}
+
+// The Concrete handler for intonation setup
+class IntonationSetupHandler: SetupHandler {
+    private var nextHandler: SetupHandler?
+
+    func setNextHandler(handler: SetupHandler?) {
+        self.nextHandler = handler
+    }
+
+    func handleSetup(setupType: String) {
+        if setupType == "Intonation" {
+            print("Intonation setup handled by IntonationSetupHandler.")
+        } else if nextHandler != nil {
+            nextHandler?.handleSetup(setupType: setupType)
+        } else {
+            print("Cannot handle this type of setup.")
+        }
+    }
+}
+
+// Client code
+let stringHandler = StringSetupHandler()
+let intonationHandler = IntonationSetupHandler()
+
+stringHandler.setNextHandler(handler: intonationHandler)
+
+stringHandler.handleSetup(setupType: "Strings") // Output: String setup handled by StringSetupHandler.
+stringHandler.handleSetup(setupType: "Intonation") // Output: Intonation setup handled by IntonationSetupHandler.
+stringHandler.handleSetup(setupType: "Action") // Output: Cannot handle this type of setup.
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Handler interface
+class SetupHandler:
+    def set_next_handler(self, handler):
+        pass
+
+    def handle_setup(self, setup_type):
+        pass
+
+# The Concrete handler for string setup
+class StringSetupHandler(SetupHandler):
+    def __init__(self):
+        self.next_handler = None
+
+    def set_next_handler(self, handler):
+        self.next_handler = handler
+
+    def handle_setup(self, setup_type):
+        if setup_type == "Strings":
+            print("String setup handled by StringSetupHandler.")
+        elif self.next_handler is not None:
+            self.next_handler.handle_setup(setup_type)
+        else:
+            print("Cannot handle this type of setup.")
+
+# The Concrete handler for intonation setup
+class IntonationSetupHandler(SetupHandler):
+    def __init__(self):
+        self.next_handler = None
+
+    def set_next_handler(self, handler):
+        self.next_handler = handler
+
+    def handle_setup(self, setup_type):
+        if setup_type == "Intonation":
+            print("Intonation setup handled by IntonationSetupHandler.")
+        elif self.next_handler is not None:
+            self.next_handler.handle_setup(setup_type)
+        else:
+            print("Cannot handle this type of setup.")
+
+# Client code
+string_handler = StringSetupHandler()
+intonation_handler = IntonationSetupHandler()
+
+string_handler.set_next_handler(intonation_handler)
+
+string_handler.handle_setup("Strings")  # Output: String setup handled by StringSetupHandler.
+string_handler.handle_setup("Intonation")  # Output: Intonation setup handled by IntonationSetupHandler.
+string_handler.handle_setup("Action")  # Output: Cannot handle this type of setup.
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Chain of Responsibility pattern provides a flexible way to handle requests by passing them through a chain of handlers. Each handler decides whether to process the request or pass it to the next handler in the chain, reducing coupling between the sender and receiver and allowing for dynamic addition or removal of responsibilities.

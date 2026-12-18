@@ -1,0 +1,499 @@
+---
+title: "Observer"
+description: "The Observer design pattern helps you define a one-to-many dependency between objects so that when one object changes state, all its dependents are notified automatically."
+---
+
+The Observer design pattern helps you define a one-to-many dependency between objects so that when one object changes state, all its dependents are notified automatically. Instead of having objects poll for changes, the subject pushes updates to interested observers. This keeps subjects and observers loosely coupled. As a result, you can add or remove observers dynamically without modifying the subject.
+
+## Key Concepts
+
+- Subject: The object that maintains a list of observers and notifies them of state changes.
+- Observer: The interface that defines the update method for receiving notifications.
+- Concrete Subject: The class that stores state and sends notifications when it changes.
+- Concrete Observer: The class that implements the Observer interface and reacts to notifications.
+
+## Benefits
+
+- It establishes a flexible one-to-many relationship between objects.
+- It decouples subjects from their observers, allowing independent evolution.
+
+## Example
+
+Let's make the Observer pattern more concrete with a practical example. Imagine we have a guitar that sends signals to multiple effects. By using the Observer, effects can subscribe to signal changes and react automatically when the guitar's signal changes.
+
+The diagram below illustrates how the Observer pattern is applied in our guitar scenario: the `Guitar` subject notifies all registered `EffectObserver` objects (`ChorusEffect`, `DelayEffect`) when its signal changes:
+
+<Mermaid chart={"classDiagram\n    class EffectObserver {\n        <<interface>>\n        +update(String)\n    }\n    class GuitarSignal {\n        <<interface>>\n        +attach(EffectObserver)\n        +detach(EffectObserver)\n        +notifyObservers()\n    }\n    class Guitar {\n        -observers: List~EffectObserver~\n        -signal: String\n        +getSignal() String\n        +setSignal(String)\n        +attach(EffectObserver)\n        +detach(EffectObserver)\n        +notifyObservers()\n    }\n    class ChorusEffect {\n        +update(String)\n    }\n    class DelayEffect {\n        +update(String)\n    }\n\n    GuitarSignal <|.. Guitar\n    EffectObserver <|.. ChorusEffect\n    EffectObserver <|.. DelayEffect\n    Guitar o-- EffectObserver"} />
+
+Now, let's see how this pattern comes to life in code by implementing a guitar signal system that notifies effects of changes.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+// The Observer interface
+interface EffectObserver {
+    void update(String signal);
+}
+
+// The Subject interface
+interface GuitarSignal {
+    void attach(EffectObserver observer);
+    void detach(EffectObserver observer);
+    void notifyObservers();
+}
+
+// The Concrete Subject
+class Guitar implements GuitarSignal {
+    private List<EffectObserver> observers = new ArrayList<>();
+    private String signal;
+
+    public String getSignal() {
+        return signal;
+    }
+
+    public void setSignal(String signal) {
+        this.signal = signal;
+        notifyObservers();
+    }
+
+    @Override
+    public void attach(EffectObserver observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void detach(EffectObserver observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers() {
+        for (EffectObserver observer : observers) {
+            observer.update(signal);
+        }
+    }
+}
+
+// The Concrete Observers
+class ChorusEffect implements EffectObserver {
+    @Override
+    public void update(String signal) {
+        System.out.println("Chorus Effect: Signal changed to " + signal + ". Applying chorus.");
+    }
+}
+
+class DelayEffect implements EffectObserver {
+    @Override
+    public void update(String signal) {
+        System.out.println("Delay Effect: Signal changed to " + signal + ". Applying delay.");
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        Guitar guitar = new Guitar();
+
+        ChorusEffect chorus = new ChorusEffect();
+        DelayEffect delay = new DelayEffect();
+
+        guitar.attach(chorus);
+        guitar.attach(delay);
+
+        guitar.setSignal("Clean");
+        guitar.setSignal("Distorted");
+
+        guitar.detach(chorus);
+
+        guitar.setSignal("Clean");
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Observer interface
+interface EffectObserver {
+    fun update(signal: String)
+}
+
+// The Subject interface
+interface GuitarSignal {
+    fun attach(observer: EffectObserver)
+    fun detach(observer: EffectObserver)
+    fun notifyObservers()
+}
+
+// The Concrete Subject
+class Guitar : GuitarSignal {
+    private val observers = mutableListOf<EffectObserver>()
+    var signal: String = ""
+        set(value) {
+            field = value
+            notifyObservers()
+        }
+
+    override fun attach(observer: EffectObserver) {
+        observers.add(observer)
+    }
+
+    override fun detach(observer: EffectObserver) {
+        observers.remove(observer)
+    }
+
+    override fun notifyObservers() {
+        observers.forEach { it.update(signal) }
+    }
+}
+
+// The Concrete Observers
+class ChorusEffect : EffectObserver {
+    override fun update(signal: String) {
+        println("Chorus Effect: Signal changed to $signal. Applying chorus.")
+    }
+}
+
+class DelayEffect : EffectObserver {
+    override fun update(signal: String) {
+        println("Delay Effect: Signal changed to $signal. Applying delay.")
+    }
+}
+
+// Client
+fun main() {
+    val guitar = Guitar()
+
+    val chorus = ChorusEffect()
+    val delay = DelayEffect()
+
+    guitar.attach(chorus)
+    guitar.attach(delay)
+
+    guitar.signal = "Clean"
+    guitar.signal = "Distorted"
+
+    guitar.detach(chorus)
+
+    guitar.signal = "Clean"
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Observer interface
+interface EffectObserver {
+    update(signal: string): void;
+}
+
+// The Subject interface
+interface GuitarSignal {
+    attach(observer: EffectObserver): void;
+    detach(observer: EffectObserver): void;
+    notifyObservers(): void;
+}
+
+// The Concrete Subject
+class Guitar implements GuitarSignal {
+    private observers: EffectObserver[] = [];
+    private _signal: string = "";
+
+    public get signal(): string {
+        return this._signal;
+    }
+
+    public set signal(signal: string) {
+        this._signal = signal;
+        this.notifyObservers();
+    }
+
+    public attach(observer: EffectObserver): void {
+        this.observers.push(observer);
+    }
+
+    public detach(observer: EffectObserver): void {
+        this.observers = this.observers.filter(obs => obs !== observer);
+    }
+
+    public notifyObservers(): void {
+        for (const observer of this.observers) {
+            observer.update(this.signal);
+        }
+    }
+}
+
+// The Concrete Observers
+class ChorusEffect implements EffectObserver {
+    public update(signal: string): void {
+        console.log(`Chorus Effect: Signal changed to ${signal}. Applying chorus.`);
+    }
+}
+
+class DelayEffect implements EffectObserver {
+    public update(signal: string): void {
+        console.log(`Delay Effect: Signal changed to ${signal}. Applying delay.`);
+    }
+}
+
+// Client
+function main() {
+    const guitar = new Guitar();
+
+    const chorus = new ChorusEffect();
+    const delay = new DelayEffect();
+
+    guitar.attach(chorus);
+    guitar.attach(delay);
+
+    guitar.signal = "Clean";
+    guitar.signal = "Distorted";
+
+    guitar.detach(chorus);
+
+    guitar.signal = "Clean";
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Observer interface
+abstract class EffectObserver {
+  void update(String signal);
+}
+
+// The Subject interface
+abstract class GuitarSignal {
+  void attach(EffectObserver observer);
+  void detach(EffectObserver observer);
+  void notifyObservers();
+}
+
+// The Concrete Subject
+class Guitar implements GuitarSignal {
+  List<EffectObserver> observers = [];
+  String _signal = "";
+
+  String get signal => _signal;
+
+  set signal(String signal) {
+    _signal = signal;
+    notifyObservers();
+  }
+
+  @override
+  void attach(EffectObserver observer) {
+    observers.add(observer);
+  }
+
+  @override
+  void detach(EffectObserver observer) {
+    observers.remove(observer);
+  }
+
+  @override
+  void notifyObservers() {
+    for (var observer in observers) {
+      observer.update(signal);
+    }
+  }
+}
+
+// The Concrete Observers
+class ChorusEffect implements EffectObserver {
+  @override
+  void update(String signal) {
+    print("Chorus Effect: Signal changed to $signal. Applying chorus.");
+  }
+}
+
+class DelayEffect implements EffectObserver {
+  @override
+  void update(String signal) {
+    print("Delay Effect: Signal changed to $signal. Applying delay.");
+  }
+}
+
+// Client
+void main() {
+  Guitar guitar = Guitar();
+
+  ChorusEffect chorus = ChorusEffect();
+  DelayEffect delay = DelayEffect();
+
+  guitar.attach(chorus);
+  guitar.attach(delay);
+
+  guitar.signal = "Clean";
+  guitar.signal = "Distorted";
+
+  guitar.detach(chorus);
+
+  guitar.signal = "Clean";
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Observer protocol
+protocol EffectObserver: AnyObject {
+    func update(signal: String)
+}
+
+// The Subject protocol
+protocol GuitarSignal {
+    func attach(observer: EffectObserver)
+    func detach(observer: EffectObserver)
+    func notifyObservers()
+}
+
+// The Concrete Subject
+class Guitar: GuitarSignal {
+    private var observers: [EffectObserver] = []
+    private var _signal: String = ""
+
+    var signal: String {
+        get {
+            return _signal
+        }
+        set {
+            _signal = newValue
+            notifyObservers()
+        }
+    }
+
+    func attach(observer: EffectObserver) {
+        observers.append(observer)
+    }
+
+    func detach(observer: EffectObserver) {
+        observers = observers.filter { $0 !== observer }
+    }
+
+    func notifyObservers() {
+        for observer in observers {
+            observer.update(signal: signal)
+        }
+    }
+}
+
+// The Concrete Observers
+class ChorusEffect: EffectObserver {
+    func update(signal: String) {
+        print("Chorus Effect: Signal changed to \(signal). Applying chorus.")
+    }
+}
+
+class DelayEffect: EffectObserver {
+    func update(signal: String) {
+        print("Delay Effect: Signal changed to \(signal). Applying delay.")
+    }
+}
+
+// Client
+func main() {
+    let guitar = Guitar()
+
+    let chorus = ChorusEffect()
+    let delay = DelayEffect()
+
+    guitar.attach(observer: chorus)
+    guitar.attach(observer: delay)
+
+    guitar.signal = "Clean"
+    guitar.signal = "Distorted"
+
+    guitar.detach(observer: chorus)
+
+    guitar.signal = "Clean"
+}
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Observer interface
+class EffectObserver:
+    def update(self, signal):
+        raise NotImplementedError
+
+# The Subject interface
+class GuitarSignal:
+    def attach(self, observer):
+        raise NotImplementedError
+
+    def detach(self, observer):
+        raise NotImplementedError
+
+    def notify_observers(self):
+        raise NotImplementedError
+
+# The Concrete Subject
+class Guitar(GuitarSignal):
+    def __init__(self):
+        self._observers = []
+        self._signal = ""
+
+    @property
+    def signal(self):
+        return self._signal
+
+    @signal.setter
+    def signal(self, signal):
+        self._signal = signal
+        self.notify_observers()
+
+    def attach(self, observer):
+        self._observers.append(observer)
+
+    def detach(self, observer):
+        self._observers.remove(observer)
+
+    def notify_observers(self):
+        for observer in self._observers:
+            observer.update(self._signal)
+
+# The Concrete Observers
+class ChorusEffect(EffectObserver):
+    def update(self, signal):
+        print(f"Chorus Effect: Signal changed to {signal}. Applying chorus.")
+
+class DelayEffect(EffectObserver):
+    def update(self, signal):
+        print(f"Delay Effect: Signal changed to {signal}. Applying delay.")
+
+# Client
+if __name__ == "__main__":
+    guitar = Guitar()
+
+    chorus = ChorusEffect()
+    delay = DelayEffect()
+
+    guitar.attach(chorus)
+    guitar.attach(delay)
+
+    guitar.signal = "Clean"
+    guitar.signal = "Distorted"
+
+    guitar.detach(chorus)
+
+    guitar.signal = "Clean"
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Observer pattern defines a one-to-many dependency between objects, where a subject notifies its observers of any state changes. This pattern is useful for building decoupled systems where objects need to react to changes in other objects without being tightly coupled.

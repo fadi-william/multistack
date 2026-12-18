@@ -25,10 +25,39 @@ ${await page.data.getText('processed')}`,
   renderUrl: (item) => (/^\/.*\.(md|txt)$/.test(item.url) ? `/llms.mdx${item.url}` : item.url),
 });
 
+export interface TrackPage {
+  /** Path inside the track, e.g. `variable-declaration` or `creational/singleton`. */
+  path: string;
+  title: string;
+  url: string;
+  /** True for a folder's overview page (e.g. Design Patterns › Creational). */
+  isIndex: boolean;
+}
+
 export interface TrackInfo {
   slug: string;
   title: string;
-  pages: { slug: string; title: string; url: string }[];
+  /** Every page in the track, depth-first in sidebar order. */
+  pages: TrackPage[];
+}
+
+type TreeNode = ReturnType<typeof source.getPageTree>['children'][number];
+
+function pathOf(url: string) {
+  return url.split('/').filter(Boolean).slice(2).join('/');
+}
+
+function collect(nodes: TreeNode[], out: TrackPage[]) {
+  for (const node of nodes) {
+    if (node.type === 'page') {
+      out.push({ path: pathOf(node.url), title: String(node.name), url: node.url, isIndex: false });
+    } else if (node.type === 'folder') {
+      if (node.index) {
+        out.push({ path: pathOf(node.index.url), title: String(node.name), url: node.index.url, isIndex: true });
+      }
+      collect(node.children, out);
+    }
+  }
 }
 
 /** The five learning tracks, in sidebar order. */
@@ -37,13 +66,10 @@ export function getTracks(): TrackInfo[] {
   const tracks: TrackInfo[] = [];
   for (const node of tree.children) {
     if (node.type !== 'folder') continue;
-    const pages: TrackInfo['pages'] = [];
-    for (const child of node.children) {
-      if (child.type !== 'page') continue;
-      pages.push({ slug: child.url.split('/').filter(Boolean).pop()!, title: String(child.name), url: child.url });
-    }
-    const first = pages[0]?.url.split('/').filter(Boolean) ?? [];
-    tracks.push({ slug: first[1] ?? '', title: String(node.name), pages });
+    const pages: TrackPage[] = [];
+    collect(node.children, pages);
+    const slug = pages[0]?.url.split('/').filter(Boolean)[1] ?? '';
+    tracks.push({ slug, title: String(node.name), pages });
   }
   return tracks;
 }

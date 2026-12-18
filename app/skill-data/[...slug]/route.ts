@@ -23,6 +23,6 @@ export async function GET(_req: Request, { params }: RouteContext<'/skill-data/[
 export function generateStaticParams() {
   return source
     .getPages()
-    .filter((page) => page.slugs.length === 2)
-    .map((page) => ({ slug: [page.slugs[0], `${page.slugs[1]}.json`] }));
+    .filter((page) => page.slugs.length >= 2)
+    .map((page) => ({ slug: [...page.slugs.slice(0, -1), `${page.slugs.at(-1)}.json`] }));
 }

@@ -1,0 +1,414 @@
+---
+title: "Proxy"
+description: "The Proxy design pattern helps you provide a surrogate or placeholder for another object to control access to it."
+---
+
+The Proxy design pattern helps you provide a surrogate or placeholder for another object to control access to it. Instead of letting clients access the real object directly, you create a proxy that intercepts requests. This keeps the client unaware of whether it's talking to the real object or the proxy. As a result, you can add lazy initialization, logging, or caching without changing the real object or the client.
+
+## Key Concepts
+
+- Subject: The common interface for RealSubject and Proxy, allowing a Proxy to be used anywhere a RealSubject is expected.
+- RealSubject: The real object that the proxy represents.
+- Proxy: The class that maintains a reference to the real subject and may perform additional operations before or after delegating to it.
+- Client: The class that interacts with the Subject through the Proxy.
+
+## Benefits
+
+- It supports lazy initialization, creating expensive objects only when needed.
+- It allows adding behavior (logging, caching) without modifying the real object.
+
+## Example
+
+Let's make the Proxy pattern more concrete with a practical example. Imagine we have an amplifier cabinet simulator that loads large impulse response (IR) files. Loading these files is expensive, so we use a Virtual Proxy to delay loading until the cabinet is actually used for the first time.
+
+The diagram below illustrates how the Proxy pattern is applied in our cabinet simulator scenario: the `CabinetProxy` implements the same interface as `HighQualityCabinet` and delays the expensive loading operation until `simulate()` is called:
+
+<Mermaid chart={"classDiagram\n    class Cabinet {\n        <<interface>>\n        +simulate(signal: String) String\n    }\n    class HighQualityCabinet {\n        -irFile: String\n        -loaded: boolean\n        +simulate(signal: String) String\n        -loadImpulseResponse()\n    }\n    class CabinetProxy {\n        -cabinet: Cabinet\n        -irFile: String\n        +simulate(signal: String) String\n    }\n\n    Cabinet <|.. HighQualityCabinet\n    Cabinet <|.. CabinetProxy\n    CabinetProxy o-- Cabinet"} />
+
+Now, let's see how this pattern comes to life in code by implementing a cabinet proxy that lazily loads the expensive impulse response file.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Subject interface
+interface Cabinet {
+    String simulate(String signal);
+}
+
+// The RealSubject - expensive to create
+class HighQualityCabinet implements Cabinet {
+    private String irFile;
+    private boolean loaded = false;
+
+    public HighQualityCabinet(String irFile) {
+        this.irFile = irFile;
+        loadImpulseResponse();
+    }
+
+    private void loadImpulseResponse() {
+        System.out.println("Loading impulse response from " + irFile + "...");
+        // Simulate expensive file loading
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        loaded = true;
+        System.out.println("Impulse response loaded successfully.");
+    }
+
+    @Override
+    public String simulate(String signal) {
+        return "Cabinet simulation of '" + signal + "' using " + irFile;
+    }
+}
+
+// The Proxy - delays creation of expensive object
+class CabinetProxy implements Cabinet {
+    private Cabinet cabinet;
+    private String irFile;
+
+    public CabinetProxy(String irFile) {
+        this.irFile = irFile;
+        // Note: We don't create the real cabinet here
+        System.out.println("Proxy created for " + irFile + " (not loaded yet)");
+    }
+
+    @Override
+    public String simulate(String signal) {
+        if (cabinet == null) {
+            System.out.println("First use - initializing cabinet...");
+            cabinet = new HighQualityCabinet(irFile);
+        }
+        return cabinet.simulate(signal);
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        // Create proxies - no expensive loading happens yet
+        Cabinet mesa = new CabinetProxy("mesa_oversized.ir");
+        Cabinet marshall = new CabinetProxy("marshall_1960.ir");
+
+        System.out.println("\n--- Using first cabinet ---");
+        System.out.println(mesa.simulate("clean guitar"));
+
+        System.out.println("\n--- Using first cabinet again (already loaded) ---");
+        System.out.println(mesa.simulate("distorted guitar"));
+
+        System.out.println("\n--- Marshall cabinet still not loaded ---");
+        // marshall.simulate() would trigger loading only when called
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Subject interface
+interface Cabinet {
+    fun simulate(signal: String): String
+}
+
+// The RealSubject - expensive to create
+class HighQualityCabinet(private val irFile: String) : Cabinet {
+    init {
+        loadImpulseResponse()
+    }
+
+    private fun loadImpulseResponse() {
+        println("Loading impulse response from $irFile...")
+        Thread.sleep(2000) // Simulate expensive loading
+        println("Impulse response loaded successfully.")
+    }
+
+    override fun simulate(signal: String): String {
+        return "Cabinet simulation of '$signal' using $irFile"
+    }
+}
+
+// The Proxy - delays creation of expensive object
+class CabinetProxy(private val irFile: String) : Cabinet {
+    private var cabinet: Cabinet? = null
+
+    init {
+        println("Proxy created for $irFile (not loaded yet)")
+    }
+
+    override fun simulate(signal: String): String {
+        if (cabinet == null) {
+            println("First use - initializing cabinet...")
+            cabinet = HighQualityCabinet(irFile)
+        }
+        return cabinet!!.simulate(signal)
+    }
+}
+
+// Client
+fun main() {
+    // Create proxies - no expensive loading happens yet
+    val mesa = CabinetProxy("mesa_oversized.ir")
+    val marshall = CabinetProxy("marshall_1960.ir")
+
+    println("\n--- Using first cabinet ---")
+    println(mesa.simulate("clean guitar"))
+
+    println("\n--- Using first cabinet again (already loaded) ---")
+    println(mesa.simulate("distorted guitar"))
+
+    println("\n--- Marshall cabinet still not loaded ---")
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Subject interface
+interface Cabinet {
+    simulate(signal: string): string;
+}
+
+// The RealSubject - expensive to create
+class HighQualityCabinet implements Cabinet {
+    private irFile: string;
+
+    constructor(irFile: string) {
+        this.irFile = irFile;
+        this.loadImpulseResponse();
+    }
+
+    private loadImpulseResponse(): void {
+        console.log(`Loading impulse response from ${this.irFile}...`);
+        // Simulate expensive loading (in real code, this would be async)
+        const start = Date.now();
+        while (Date.now() - start < 100) {} // Brief delay for demo
+        console.log("Impulse response loaded successfully.");
+    }
+
+    simulate(signal: string): string {
+        return `Cabinet simulation of '${signal}' using ${this.irFile}`;
+    }
+}
+
+// The Proxy - delays creation of expensive object
+class CabinetProxy implements Cabinet {
+    private cabinet: Cabinet | null = null;
+    private irFile: string;
+
+    constructor(irFile: string) {
+        this.irFile = irFile;
+        console.log(`Proxy created for ${irFile} (not loaded yet)`);
+    }
+
+    simulate(signal: string): string {
+        if (this.cabinet === null) {
+            console.log("First use - initializing cabinet...");
+            this.cabinet = new HighQualityCabinet(this.irFile);
+        }
+        return this.cabinet.simulate(signal);
+    }
+}
+
+// Client
+const mesa = new CabinetProxy("mesa_oversized.ir");
+const marshall = new CabinetProxy("marshall_1960.ir");
+
+console.log("\n--- Using first cabinet ---");
+console.log(mesa.simulate("clean guitar"));
+
+console.log("\n--- Using first cabinet again (already loaded) ---");
+console.log(mesa.simulate("distorted guitar"));
+
+console.log("\n--- Marshall cabinet still not loaded ---");
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Subject interface
+abstract class Cabinet {
+  String simulate(String signal);
+}
+
+// The RealSubject - expensive to create
+class HighQualityCabinet implements Cabinet {
+  final String irFile;
+
+  HighQualityCabinet(this.irFile) {
+    _loadImpulseResponse();
+  }
+
+  void _loadImpulseResponse() {
+    print('Loading impulse response from $irFile...');
+    // Simulate expensive loading
+    final stopwatch = Stopwatch()..start();
+    while (stopwatch.elapsedMilliseconds < 100) {}
+    print('Impulse response loaded successfully.');
+  }
+
+  @override
+  String simulate(String signal) {
+    return "Cabinet simulation of '$signal' using $irFile";
+  }
+}
+
+// The Proxy - delays creation of expensive object
+class CabinetProxy implements Cabinet {
+  Cabinet? _cabinet;
+  final String irFile;
+
+  CabinetProxy(this.irFile) {
+    print('Proxy created for $irFile (not loaded yet)');
+  }
+
+  @override
+  String simulate(String signal) {
+    if (_cabinet == null) {
+      print('First use - initializing cabinet...');
+      _cabinet = HighQualityCabinet(irFile);
+    }
+    return _cabinet!.simulate(signal);
+  }
+}
+
+// Client
+void main() {
+  // Create proxies - no expensive loading happens yet
+  final mesa = CabinetProxy('mesa_oversized.ir');
+  final marshall = CabinetProxy('marshall_1960.ir');
+
+  print('\n--- Using first cabinet ---');
+  print(mesa.simulate('clean guitar'));
+
+  print('\n--- Using first cabinet again (already loaded) ---');
+  print(mesa.simulate('distorted guitar'));
+
+  print('\n--- Marshall cabinet still not loaded ---');
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Subject interface
+protocol Cabinet {
+    func simulate(signal: String) -> String
+}
+
+// The RealSubject - expensive to create
+class HighQualityCabinet: Cabinet {
+    private let irFile: String
+
+    init(irFile: String) {
+        self.irFile = irFile
+        loadImpulseResponse()
+    }
+
+    private func loadImpulseResponse() {
+        print("Loading impulse response from \(irFile)...")
+        Thread.sleep(forTimeInterval: 0.1) // Simulate expensive loading
+        print("Impulse response loaded successfully.")
+    }
+
+    func simulate(signal: String) -> String {
+        return "Cabinet simulation of '\(signal)' using \(irFile)"
+    }
+}
+
+// The Proxy - delays creation of expensive object
+class CabinetProxy: Cabinet {
+    private var cabinet: Cabinet?
+    private let irFile: String
+
+    init(irFile: String) {
+        self.irFile = irFile
+        print("Proxy created for \(irFile) (not loaded yet)")
+    }
+
+    func simulate(signal: String) -> String {
+        if cabinet == nil {
+            print("First use - initializing cabinet...")
+            cabinet = HighQualityCabinet(irFile: irFile)
+        }
+        return cabinet!.simulate(signal: signal)
+    }
+}
+
+// Client
+let mesa = CabinetProxy(irFile: "mesa_oversized.ir")
+let marshall = CabinetProxy(irFile: "marshall_1960.ir")
+
+print("\n--- Using first cabinet ---")
+print(mesa.simulate(signal: "clean guitar"))
+
+print("\n--- Using first cabinet again (already loaded) ---")
+print(mesa.simulate(signal: "distorted guitar"))
+
+print("\n--- Marshall cabinet still not loaded ---")
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+import time
+
+# The Subject interface
+class Cabinet:
+    def simulate(self, signal: str) -> str:
+        pass
+
+# The RealSubject - expensive to create
+class HighQualityCabinet(Cabinet):
+    def __init__(self, ir_file: str):
+        self.ir_file = ir_file
+        self._load_impulse_response()
+
+    def _load_impulse_response(self):
+        print(f"Loading impulse response from {self.ir_file}...")
+        time.sleep(0.1)  # Simulate expensive loading
+        print("Impulse response loaded successfully.")
+
+    def simulate(self, signal: str) -> str:
+        return f"Cabinet simulation of '{signal}' using {self.ir_file}"
+
+# The Proxy - delays creation of expensive object
+class CabinetProxy(Cabinet):
+    def __init__(self, ir_file: str):
+        self.ir_file = ir_file
+        self._cabinet = None
+        print(f"Proxy created for {ir_file} (not loaded yet)")
+
+    def simulate(self, signal: str) -> str:
+        if self._cabinet is None:
+            print("First use - initializing cabinet...")
+            self._cabinet = HighQualityCabinet(self.ir_file)
+        return self._cabinet.simulate(signal)
+
+# Client
+if __name__ == "__main__":
+    # Create proxies - no expensive loading happens yet
+    mesa = CabinetProxy("mesa_oversized.ir")
+    marshall = CabinetProxy("marshall_1960.ir")
+
+    print("\n--- Using first cabinet ---")
+    print(mesa.simulate("clean guitar"))
+
+    print("\n--- Using first cabinet again (already loaded) ---")
+    print(mesa.simulate("distorted guitar"))
+
+    print("\n--- Marshall cabinet still not loaded ---")
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Proxy pattern provides a surrogate that controls access to another object. The Virtual Proxy shown here delays expensive object creation until it's actually needed, which is useful when loading large resources like audio files, images, or complex simulations.

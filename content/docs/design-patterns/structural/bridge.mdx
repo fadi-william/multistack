@@ -1,0 +1,412 @@
+---
+title: "Bridge"
+description: "The Bridge design pattern helps you split a large class or closely related classes into two separate hierarchies\u2014abstraction and implementation\u2014that can evolve independently."
+---
+
+The Bridge design pattern helps you split a large class or closely related classes into two separate hierarchies—abstraction and implementation—that can evolve independently. Instead of creating a monolithic class hierarchy with all possible combinations, you separate the abstraction from its implementation. This keeps both hierarchies decoupled and allows them to vary without affecting each other. As a result, you can combine any abstraction with any implementation at runtime.
+
+## Key Concepts
+
+- Abstraction: The main object that clients use. It contains a reference to an Implementation and uses it to do part of its work.
+- Implementation: The helper interface that the Abstraction delegates to. Different implementations can be swapped without changing the Abstraction.
+- Refined Abstraction: A specific variant of the Abstraction.
+- Concrete Implementation: A specific variant of the Implementation.
+
+## Benefits
+
+- It separates abstraction from implementation, allowing both to evolve independently.
+- It hides implementation details from clients, reducing coupling.
+
+## Example
+
+Let's make the Bridge pattern more concrete with a practical example. Imagine we have different types of guitar amplifiers (tube, solid-state) and different effects (reverb, distortion). By using the Bridge, we can combine any amplifier type with any effect type without creating a class for every possible combination.
+
+The diagram below illustrates how the Bridge pattern is applied in our amplifier scenario: the `Amplifier` abstraction holds a reference to an `Effect` implementation, allowing any amplifier to work with any effect:
+
+<Mermaid chart={"classDiagram\n    class Amplifier {\n        <<abstract>>\n        #effect: Effect\n        +play()*\n    }\n    class TubeAmplifier {\n        +play()\n    }\n    class SolidStateAmplifier {\n        +play()\n    }\n    class Effect {\n        <<interface>>\n        +applyEffect()\n    }\n    class ReverbEffect {\n        +applyEffect()\n    }\n    class DistortionEffect {\n        +applyEffect()\n    }\n\n    Amplifier o-- Effect\n    Amplifier <|-- TubeAmplifier\n    Amplifier <|-- SolidStateAmplifier\n    Effect <|.. ReverbEffect\n    Effect <|.. DistortionEffect"} />
+
+Now, let's see how this pattern comes to life in code by implementing amplifiers that can be paired with different effects using the Bridge approach.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Implementation interface
+interface Effect {
+    void applyEffect();
+}
+
+// The Concrete implementations
+class ReverbEffect implements Effect {
+    @Override
+    public void applyEffect() {
+        System.out.println("Applying reverb effect");
+    }
+}
+
+class DistortionEffect implements Effect {
+    @Override
+    public void applyEffect() {
+        System.out.println("Applying distortion effect");
+    }
+}
+
+// The Abstraction
+abstract class Amplifier {
+    protected Effect effect;
+
+    public Amplifier(Effect effect) {
+        this.effect = effect;
+    }
+
+    abstract void play();
+}
+
+// The Refined abstraction
+class TubeAmplifier extends Amplifier {
+    public TubeAmplifier(Effect effect) {
+        super(effect);
+    }
+
+    @Override
+    void play() {
+        System.out.println("Playing through tube amplifier");
+        effect.applyEffect();
+    }
+}
+
+class SolidStateAmplifier extends Amplifier {
+    public SolidStateAmplifier(Effect effect) {
+        super(effect);
+    }
+
+    @Override
+    void play() {
+        System.out.println("Playing through solid state amplifier");
+        effect.applyEffect();
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        Effect reverb = new ReverbEffect();
+        Effect distortion = new DistortionEffect();
+
+        Amplifier tubeAmp = new TubeAmplifier(reverb);
+        Amplifier solidStateAmp = new SolidStateAmplifier(distortion);
+
+        tubeAmp.play();
+        solidStateAmp.play();
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Implementation interface
+interface Effect {
+    fun applyEffect()
+}
+
+// The Concrete implementations
+class ReverbEffect : Effect {
+    override fun applyEffect() {
+        println("Applying reverb effect")
+    }
+}
+
+class DistortionEffect : Effect {
+    override fun applyEffect() {
+        println("Applying distortion effect")
+    }
+}
+
+// The Abstraction
+abstract class Amplifier(protected val effect: Effect) {
+    abstract fun play()
+}
+
+// The Refined abstraction
+class TubeAmplifier(effect: Effect) : Amplifier(effect) {
+    override fun play() {
+        println("Playing through tube amplifier")
+        effect.applyEffect()
+    }
+}
+
+class SolidStateAmplifier(effect: Effect) : Amplifier(effect) {
+    override fun play() {
+        println("Playing through solid state amplifier")
+        effect.applyEffect()
+    }
+}
+
+// Client
+fun main() {
+    val reverb = ReverbEffect()
+    val distortion = DistortionEffect()
+
+    val tubeAmp = TubeAmplifier(reverb)
+    val solidStateAmp = SolidStateAmplifier(distortion)
+
+    tubeAmp.play()
+    solidStateAmp.play()
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Implementation interface
+interface Effect {
+    applyEffect(): void;
+}
+
+// The Concrete implementations
+class ReverbEffect implements Effect {
+    applyEffect(): void {
+        console.log("Applying reverb effect");
+    }
+}
+
+class DistortionEffect implements Effect {
+    applyEffect(): void {
+        console.log("Applying distortion effect");
+    }
+}
+
+// The Abstraction
+abstract class Amplifier {
+    protected effect: Effect;
+
+    constructor(effect: Effect) {
+        this.effect = effect;
+    }
+
+    abstract play(): void;
+}
+
+// The Refined abstraction
+class TubeAmplifier extends Amplifier {
+    constructor(effect: Effect) {
+        super(effect);
+    }
+
+    play(): void {
+        console.log("Playing through tube amplifier");
+        this.effect.applyEffect();
+    }
+}
+
+class SolidStateAmplifier extends Amplifier {
+    constructor(effect: Effect) {
+        super(effect);
+    }
+
+    play(): void {
+        console.log("Playing through solid state amplifier");
+        this.effect.applyEffect();
+    }
+}
+
+// Client
+const reverb = new ReverbEffect();
+const distortion = new DistortionEffect();
+
+const tubeAmp = new TubeAmplifier(reverb);
+const solidStateAmp = new SolidStateAmplifier(distortion);
+
+tubeAmp.play();
+solidStateAmp.play();
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Implementation interface
+abstract class Effect {
+    void applyEffect();
+}
+
+// The Concrete implementations
+class ReverbEffect implements Effect {
+    @override
+    void applyEffect() {
+        print("Applying reverb effect");
+    }
+}
+
+class DistortionEffect implements Effect {
+    @override
+    void applyEffect() {
+        print("Applying distortion effect");
+    }
+}
+
+// The Abstraction
+abstract class Amplifier {
+    final Effect effect;
+
+    Amplifier(this.effect);
+
+    void play();
+}
+
+// The Refined abstraction
+class TubeAmplifier extends Amplifier {
+    TubeAmplifier(Effect effect) : super(effect);
+
+    @override
+    void play() {
+        print("Playing through tube amplifier");
+        effect.applyEffect();
+    }
+}
+
+class SolidStateAmplifier extends Amplifier {
+    SolidStateAmplifier(Effect effect) : super(effect);
+
+    @override
+    void play() {
+        print("Playing through solid state amplifier");
+        effect.applyEffect();
+    }
+}
+
+// Client
+void main() {
+    final reverb = ReverbEffect();
+    final distortion = DistortionEffect();
+
+    final tubeAmp = TubeAmplifier(reverb);
+    final solidStateAmp = SolidStateAmplifier(distortion);
+
+    tubeAmp.play();
+    solidStateAmp.play();
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Implementation protocol
+protocol Effect {
+    func applyEffect()
+}
+
+// The Concrete implementations
+class ReverbEffect: Effect {
+    func applyEffect() {
+        print("Applying reverb effect")
+    }
+}
+
+class DistortionEffect: Effect {
+    func applyEffect() {
+        print("Applying distortion effect")
+    }
+}
+
+// The Abstraction
+class Amplifier {
+    let effect: Effect
+
+    init(effect: Effect) {
+        self.effect = effect
+    }
+
+    func play() {
+        fatalError("play() must be overridden")
+    }
+}
+
+// The Refined abstraction
+class TubeAmplifier: Amplifier {
+    override func play() {
+        print("Playing through tube amplifier")
+        effect.applyEffect()
+    }
+}
+
+class SolidStateAmplifier: Amplifier {
+    override func play() {
+        print("Playing through solid state amplifier")
+        effect.applyEffect()
+    }
+}
+
+// Client
+let reverb = ReverbEffect()
+let distortion = DistortionEffect()
+
+let tubeAmp = TubeAmplifier(effect: reverb)
+let solidStateAmp = SolidStateAmplifier(effect: distortion)
+
+tubeAmp.play()
+solidStateAmp.play()
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+from abc import ABC, abstractmethod
+
+# The Implementation interface
+class Effect(ABC):
+    @abstractmethod
+    def apply_effect(self):
+        pass
+
+# The Concrete implementations
+class ReverbEffect(Effect):
+    def apply_effect(self):
+        print("Applying reverb effect")
+
+class DistortionEffect(Effect):
+    def apply_effect(self):
+        print("Applying distortion effect")
+
+# The Abstraction
+class Amplifier(ABC):
+    def __init__(self, effect: Effect):
+        self.effect = effect
+
+    @abstractmethod
+    def play(self):
+        pass
+
+# The Refined abstraction
+class TubeAmplifier(Amplifier):
+    def play(self):
+        print("Playing through tube amplifier")
+        self.effect.apply_effect()
+
+class SolidStateAmplifier(Amplifier):
+    def play(self):
+        print("Playing through solid state amplifier")
+        self.effect.apply_effect()
+
+# Client
+reverb = ReverbEffect()
+distortion = DistortionEffect()
+
+tube_amp = TubeAmplifier(reverb)
+solid_state_amp = SolidStateAmplifier(distortion)
+
+tube_amp.play()
+solid_state_amp.play()
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Bridge design pattern separates an abstraction from its implementation, allowing both to vary independently. This pattern is particularly useful when you want to avoid a permanent binding between an abstraction and its implementation, or when both the abstraction and its implementation need to be extended by subclassing.

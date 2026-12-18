@@ -1,0 +1,403 @@
+---
+title: "Memento"
+description: "The Memento design pattern helps you capture and restore an object's internal state without violating encapsulation."
+---
+
+The Memento design pattern helps you capture and restore an object's internal state without violating encapsulation. Instead of exposing internal details, the object creates a memento that stores a snapshot of its state. This keeps the object's internals private while enabling state restoration. As a result, you can implement undo mechanisms or save checkpoints without breaking encapsulation.
+
+## Key Concepts
+
+- Memento: The object that stores a snapshot of the Originator's internal state.
+- Originator: The object that creates mementos and uses them to restore its state.
+- Caretaker: The object that holds mementos without examining their contents.
+
+## Benefits
+
+- It provides a way to restore an object to a previous state.
+- It preserves encapsulation by not exposing the object's internal details.
+
+## Example
+
+Let's make the Memento pattern more concrete with a practical example. Imagine we have a guitar with tuning settings that we want to save and restore. By using the Memento, we can capture the current tuning state and restore it later without exposing the guitar's internal representation.
+
+The diagram below illustrates how the Memento pattern is applied in our tuning scenario: the `Guitar` creates `TuningMemento` objects to save its state, and the `TuningCareTaker` stores them for later restoration:
+
+<Mermaid chart={"classDiagram\n    class TuningMemento {\n        -tuning: String\n        +getTuning() String\n    }\n    class Guitar {\n        -tuning: String\n        +setTuning(String)\n        +saveTuningToMemento() TuningMemento\n        +restoreTuningFromMemento(TuningMemento)\n    }\n    class TuningCareTaker {\n        -memento: TuningMemento\n        +setMemento(TuningMemento)\n        +getMemento() TuningMemento\n    }\n\n    Guitar ..> TuningMemento : creates\n    TuningCareTaker o-- TuningMemento"} />
+
+Now, let's see how this pattern comes to life in code by implementing a guitar tuning system with save and restore capabilities.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Memento
+class TuningMemento {
+    private final String tuning;
+
+    public TuningMemento(String tuning) {
+        this.tuning = tuning;
+    }
+
+    public String getTuning() {
+        return tuning;
+    }
+}
+
+// The Originator
+class Guitar {
+    private String tuning;
+
+    public void setTuning(String tuning) {
+        this.tuning = tuning;
+        System.out.println("Tuning set to: " + tuning);
+    }
+
+    public TuningMemento saveTuningToMemento() {
+        System.out.println("Saving tuning to Memento.");
+        return new TuningMemento(tuning);
+    }
+
+    public void restoreTuningFromMemento(TuningMemento memento) {
+        tuning = memento.getTuning();
+        System.out.println("Restoring tuning from Memento: " + tuning);
+    }
+}
+
+// The Caretaker
+class TuningCareTaker {
+    private TuningMemento memento;
+
+    public void setMemento(TuningMemento memento) {
+        this.memento = memento;
+    }
+
+    public TuningMemento getMemento() {
+        return memento;
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        Guitar guitar = new Guitar();
+        TuningCareTaker careTaker = new TuningCareTaker();
+
+        guitar.setTuning("E Standard");
+        careTaker.setMemento(guitar.saveTuningToMemento());
+
+        guitar.setTuning("Drop D");
+        System.out.println("Current tuning is: " + guitar.tuning);
+
+        guitar.restoreTuningFromMemento(careTaker.getMemento());
+        System.out.println("Current tuning is: " + guitar.tuning);
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Memento
+data class TuningMemento(val tuning: String)
+
+// The Originator
+class Guitar {
+    var tuning: String = ""
+        set(value) {
+            field = value
+            println("Tuning set to: $value")
+        }
+
+    fun saveTuningToMemento(): TuningMemento {
+        println("Saving tuning to Memento.")
+        return TuningMemento(tuning)
+    }
+
+    fun restoreTuningFromMemento(memento: TuningMemento) {
+        tuning = memento.tuning
+        println("Restoring tuning from Memento: $tuning")
+    }
+}
+
+// The Caretaker
+class TuningCareTaker {
+    var memento: TuningMemento? = null
+}
+
+// Client
+fun main() {
+    val guitar = Guitar()
+    val careTaker = TuningCareTaker()
+
+    guitar.tuning = "E Standard"
+    careTaker.memento = guitar.saveTuningToMemento()
+
+    guitar.tuning = "Drop D"
+    println("Current tuning is: ${guitar.tuning}")
+
+    guitar.restoreTuningFromMemento(careTaker.memento!!)
+    println("Current tuning is: ${guitar.tuning}")
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Memento
+class TuningMemento {
+    private readonly tuning: string;
+
+    constructor(tuning: string) {
+        this.tuning = tuning;
+    }
+
+    public getTuning(): string {
+        return this.tuning;
+    }
+}
+
+// The Originator
+class Guitar {
+    private tuning: string = "";
+
+    public setTuning(tuning: string): void {
+        this.tuning = tuning;
+        console.log("Tuning set to: " + tuning);
+    }
+
+    public saveTuningToMemento(): TuningMemento {
+        console.log("Saving tuning to Memento.");
+        return new TuningMemento(this.tuning);
+    }
+
+    public restoreTuningFromMemento(memento: TuningMemento): void {
+        this.tuning = memento.getTuning();
+        console.log("Restoring tuning from Memento: " + this.tuning);
+    }
+}
+
+// The Caretaker
+class TuningCareTaker {
+    private memento: TuningMemento | undefined;
+
+    public setMemento(memento: TuningMemento): void {
+        this.memento = memento;
+    }
+
+    public getMemento(): TuningMemento | undefined {
+        return this.memento;
+    }
+}
+
+// Client
+function main() {
+    const guitar = new Guitar();
+    const careTaker = new TuningCareTaker();
+
+    guitar.setTuning("E Standard");
+    careTaker.setMemento(guitar.saveTuningToMemento());
+
+    guitar.setTuning("Drop D");
+    console.log("Current tuning is: " + guitar.tuning);
+
+    guitar.restoreTuningFromMemento(careTaker.getMemento()!);
+    console.log("Current tuning is: " + guitar.tuning);
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Memento
+class TuningMemento {
+  final String tuning;
+
+  TuningMemento(this.tuning);
+
+  String getTuning() {
+    return tuning;
+  }
+}
+
+// The Originator
+class Guitar {
+  String tuning = "";
+
+  void setTuning(String tuning) {
+    this.tuning = tuning;
+    print("Tuning set to: $tuning");
+  }
+
+  TuningMemento saveTuningToMemento() {
+    print("Saving tuning to Memento.");
+    return TuningMemento(tuning);
+  }
+
+  void restoreTuningFromMemento(TuningMemento memento) {
+    tuning = memento.tuning;
+    print("Restoring tuning from Memento: $tuning");
+  }
+}
+
+// The Caretaker
+class TuningCareTaker {
+  TuningMemento? memento;
+
+  void setMemento(TuningMemento memento) {
+    this.memento = memento;
+  }
+
+  TuningMemento? getMemento() {
+    return memento;
+  }
+}
+
+// Client
+void main() {
+  Guitar guitar = Guitar();
+  TuningCareTaker careTaker = TuningCareTaker();
+
+  guitar.setTuning("E Standard");
+  careTaker.setMemento(guitar.saveTuningToMemento());
+
+  guitar.setTuning("Drop D");
+  print("Current tuning is: ${guitar.tuning}");
+
+  guitar.restoreTuningFromMemento(careTaker.getMemento()!);
+  print("Current tuning is: ${guitar.tuning}");
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Memento
+class TuningMemento {
+    let tuning: String
+
+    init(tuning: String) {
+        self.tuning = tuning
+    }
+
+    func getTuning() -> String {
+        return tuning
+    }
+}
+
+// The Originator
+class Guitar {
+    var tuning: String = "" {
+        didSet {
+            print("Tuning set to: \(tuning)")
+        }
+    }
+
+    func saveTuningToMemento() -> TuningMemento {
+        print("Saving tuning to Memento.")
+        return TuningMemento(tuning: tuning)
+    }
+
+    func restoreTuningFromMemento(memento: TuningMemento) {
+        tuning = memento.getTuning()
+        print("Restoring tuning from Memento: \(tuning)")
+    }
+}
+
+// The Caretaker
+class TuningCareTaker {
+    var memento: TuningMemento?
+
+    func setMemento(memento: TuningMemento) {
+        self.memento = memento
+    }
+
+    func getMemento() -> TuningMemento? {
+        return memento
+    }
+}
+
+// Client
+func main() {
+    let guitar = Guitar()
+    let careTaker = TuningCareTaker()
+
+    guitar.tuning = "E Standard"
+    careTaker.setMemento(memento: guitar.saveTuningToMemento())
+
+    guitar.tuning = "Drop D"
+    print("Current tuning is: \(guitar.tuning)")
+
+    guitar.restoreTuningFromMemento(memento: careTaker.getMemento()!)
+    print("Current tuning is: \(guitar.tuning)")
+}
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Memento
+class TuningMemento:
+    def __init__(self, tuning):
+        self.tuning = tuning
+
+    def get_tuning(self):
+        return self.tuning
+
+# The Originator
+class Guitar:
+    def __init__(self):
+        self._tuning = ""
+
+    def set_tuning(self, tuning):
+        self._tuning = tuning
+        print(f"Tuning set to: {tuning}")
+
+    def save_tuning_to_memento(self):
+        print("Saving tuning to Memento.")
+        return TuningMemento(self._tuning)
+
+    def restore_tuning_from_memento(self, memento):
+        self._tuning = memento.get_tuning()
+        print(f"Restoring tuning from Memento: {self._tuning}")
+
+    @property
+    def tuning(self):
+        return self._tuning
+
+# The Caretaker
+class TuningCareTaker:
+    def __init__(self):
+        self._memento = None
+
+    def set_memento(self, memento):
+        self._memento = memento
+
+    def get_memento(self):
+        return self._memento
+
+# Client
+if __name__ == "__main__":
+    guitar = Guitar()
+    care_taker = TuningCareTaker()
+
+    guitar.set_tuning("E Standard")
+    care_taker.set_memento(guitar.save_tuning_to_memento())
+
+    guitar.set_tuning("Drop D")
+    print(f"Current tuning is: {guitar.tuning}")
+
+    guitar.restore_tuning_from_memento(care_taker.get_memento())
+    print(f"Current tuning is: {guitar.tuning}")
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Memento pattern allows you to capture and externalize an object's internal state so that the object can be restored to this state later without violating encapsulation. It is useful for implementing undo mechanisms, or for saving and restoring the state of an object.

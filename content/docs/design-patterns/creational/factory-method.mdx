@@ -1,0 +1,347 @@
+---
+title: "Factory Method"
+description: "The Factory Method design pattern helps you create objects without specifying the exact class of object that will be created."
+---
+
+The Factory Method design pattern helps you create objects without specifying the exact class of object that will be created. Instead, you define a method for creating an object in a base class, and subclasses decide what type of object to make. This keeps the main code independent from the details of which classes are being used. As a result, you can add new types of objects later, just by adding new subclasses, without changing the main code.
+
+## Key Concepts
+
+- Product: The interface or abstract class that defines the type of object that the factory method will create.
+- Concrete Product: The specific implementation of the product interface.
+- Creator: The abstract class or interface that declares the factory method.
+- Concrete Creator: The class that implements the factory method to create a specific product.
+
+## Benefits
+
+- It promotes loose coupling by eliminating the need to bind application-specific classes into your code.
+- It provides a way to encapsulate the instantiation logic of objects.
+
+## Example
+
+Let's make the Factory Method pattern more concrete with a practical example. Imagine we want to model a guitar factory that can create different types of guitars, such as electric and acoustic guitars. By using the Factory Method, we can separate the logic of which specific guitar to create from the rest of our code, promoting flexibility and maintainability.
+
+The diagram below illustrates how the Factory Method pattern is applied in our guitar factory scenario: the `GuitarFactory` base class declares a factory method, and its subclasses (`ElectricGuitarFactory`, `AcousticGuitarFactory`) decide which concrete guitar (`ElectricGuitar`, `AcousticGuitar`) to instantiate. The client code interacts only with the abstract interfaces and factories, staying decoupled from the concrete classes:
+
+<Mermaid chart={"classDiagram\n    class GuitarFactory {\n        <<abstract>>\n        +createGuitar() Guitar\n    }\n    class ElectricGuitarFactory {\n        +createGuitar() Guitar\n    }\n    class AcousticGuitarFactory {\n        +createGuitar() Guitar\n    }\n    class Guitar {\n        <<interface>>\n        +play()\n    }\n    class ElectricGuitar {\n        +play()\n    }\n    class AcousticGuitar {\n        +play()\n    }\n\n    GuitarFactory <|-- ElectricGuitarFactory\n    GuitarFactory <|-- AcousticGuitarFactory\n    Guitar <|.. ElectricGuitar\n    Guitar <|.. AcousticGuitar\n    GuitarFactory ..> Guitar\n    ElectricGuitarFactory ..> ElectricGuitar : creates\n    AcousticGuitarFactory ..> AcousticGuitar : creates"} />
+
+Now, let's see how this pattern comes to life in code by implementing a simple guitar factory that creates electric and acoustic guitars using the Factory Method approach.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Product interface
+interface Guitar {
+    void play();
+}
+
+// The Concrete Products
+class ElectricGuitar implements Guitar {
+    @Override
+    public void play() {
+        System.out.println("Playing an Electric Guitar");
+    }
+}
+
+class AcousticGuitar implements Guitar {
+    @Override
+    public void play() {
+        System.out.println("Playing an Acoustic Guitar");
+    }
+}
+
+// The Creator
+abstract class GuitarFactory {
+    abstract Guitar createGuitar();
+}
+
+// The Concrete Creators
+class ElectricGuitarFactory extends GuitarFactory {
+    @Override
+    Guitar createGuitar() {
+        return new ElectricGuitar();
+    }
+}
+
+class AcousticGuitarFactory extends GuitarFactory {
+    @Override
+    Guitar createGuitar() {
+        return new AcousticGuitar();
+    }
+}
+
+// Client code
+public class Main {
+    public static void main(String[] args) {
+        GuitarFactory guitarFactory = new ElectricGuitarFactory();
+        Guitar guitar = guitarFactory.createGuitar();
+        guitar.play(); // Output: Playing an Electric Guitar.
+
+        guitarFactory = new AcousticGuitarFactory();
+        guitar = guitarFactory.createGuitar();
+        guitar.play(); // Output: Playing an Acoustic Guitar.
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Product interface
+interface Guitar {
+    fun play()
+}
+
+// The Concrete Products
+class ElectricGuitar: Guitar {
+    override fun play() {
+        println("Playing an Electric Guitar")
+    }
+}
+
+class AcousticGuitar: Guitar {
+    override fun play() {
+        println("Playing an Acoustic Guitar")
+    }
+}
+
+// The Creator
+abstract class GuitarFactory {
+    abstract fun createGuitar(): Guitar
+}
+
+// The Concrete Creators
+class ElectricGuitarFactory: GuitarFactory() {
+    override fun createGuitar(): Guitar {
+        return ElectricGuitar()
+    }
+}
+
+class AcousticGuitarFactory: GuitarFactory() {
+    override fun createGuitar(): Guitar {
+        return AcousticGuitar()
+    }
+}
+
+// Client code
+fun main() {
+    var guitarFactory: GuitarFactory = ElectricGuitarFactory()
+    var guitar: Guitar = guitarFactory.createGuitar()
+    guitar.play() // Output: Playing an Electric Guitar.
+
+    guitarFactory = AcousticGuitarFactory()
+    guitar = guitarFactory.createGuitar()
+    guitar.play() // Output: Playing an Acoustic Guitar.
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Product interface
+interface Guitar {
+    play(): void;
+}
+
+// The Concrete Products
+class ElectricGuitar implements Guitar {
+    play(): void {
+        console.log("Playing an Electric Guitar");
+    }
+}
+
+class AcousticGuitar implements Guitar {
+    play(): void {
+        console.log("Playing an Acoustic Guitar");
+    }
+}
+
+// The Creator
+abstract class GuitarFactory {
+    abstract createGuitar(): Guitar;
+}
+
+// The Concrete Creators
+class ElectricGuitarFactory extends GuitarFactory {
+    createGuitar(): Guitar {
+        return new ElectricGuitar();
+    }
+}
+
+class AcousticGuitarFactory extends GuitarFactory {
+    createGuitar(): Guitar {
+        return new AcousticGuitar();
+    }
+}
+
+// Client code
+let guitarFactory: GuitarFactory = new ElectricGuitarFactory();
+let guitar: Guitar = guitarFactory.createGuitar();
+guitar.play(); // Output: Playing an Electric Guitar.
+
+guitarFactory = new AcousticGuitarFactory();
+guitar = guitarFactory.createGuitar();
+guitar.play(); // Output: Playing an Acoustic Guitar.
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Product interface
+abstract class Guitar {
+    void play();
+}
+
+// The Concrete Products
+class ElectricGuitar implements Guitar {
+    @override
+    void play() {
+        print("Playing an Electric Guitar");
+    }
+}
+
+class AcousticGuitar implements Guitar {
+    @override
+    void play() {
+        print("Playing an Acoustic Guitar");
+    }
+}
+
+// The Creator
+abstract class GuitarFactory {
+    Guitar createGuitar();
+}
+
+// The Concrete Creators
+class ElectricGuitarFactory extends GuitarFactory {
+    @override
+    Guitar createGuitar() {
+        return ElectricGuitar();
+    }
+}
+
+class AcousticGuitarFactory extends GuitarFactory {
+    @override
+    Guitar createGuitar() {
+        return AcousticGuitar();
+    }
+}
+
+// Client code
+void main() {
+    GuitarFactory guitarFactory = ElectricGuitarFactory();
+    Guitar guitar = guitarFactory.createGuitar();
+    guitar.play(); // Output: Playing an Electric Guitar.
+
+    guitarFactory = AcousticGuitarFactory();
+    guitar = guitarFactory.createGuitar();
+    guitar.play(); // Output: Playing an Acoustic Guitar.
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Product protocol
+protocol Guitar {
+    func play()
+}
+
+// The Concrete Products
+class ElectricGuitar: Guitar {
+    func play() {
+        print("Playing an Electric Guitar")
+    }
+}
+
+class AcousticGuitar: Guitar {
+    func play() {
+        print("Playing an Acoustic Guitar")
+    }
+}
+
+// The Creator
+protocol GuitarFactory {
+    func createGuitar() -> Guitar
+}
+
+// The Concrete Creators
+class ElectricGuitarFactory: GuitarFactory {
+    func createGuitar() -> Guitar {
+        return ElectricGuitar()
+    }
+}
+
+class AcousticGuitarFactory: GuitarFactory {
+    func createGuitar() -> Guitar {
+        return AcousticGuitar()
+    }
+}
+
+// Client code
+var guitarFactory: GuitarFactory = ElectricGuitarFactory()
+var guitar: Guitar = guitarFactory.createGuitar()
+guitar.play() // Output: Playing an Electric Guitar.
+
+guitarFactory = AcousticGuitarFactory()
+guitar = guitarFactory.createGuitar()
+guitar.play() // Output: Playing an Acoustic Guitar.
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+from abc import ABC, abstractmethod
+
+# The Product interface
+class Guitar(ABC):
+    @abstractmethod
+    def play(self):
+        pass
+
+# The Concrete Products
+class ElectricGuitar(Guitar):
+    def play(self):
+        print("Playing an Electric Guitar")
+
+class AcousticGuitar(Guitar):
+    def play(self):
+        print("Playing an Acoustic Guitar")
+
+# The Creator
+class GuitarFactory(ABC):
+    @abstractmethod
+    def create_guitar(self):
+        pass
+
+# The Concrete Creators
+class ElectricGuitarFactory(GuitarFactory):
+    def create_guitar(self):
+        return ElectricGuitar()
+
+class AcousticGuitarFactory(GuitarFactory):
+    def create_guitar(self):
+        return AcousticGuitar()
+
+# Client code
+guitar_factory = ElectricGuitarFactory()
+guitar = guitar_factory.create_guitar()
+guitar.play()  # Output: Playing an Electric Guitar.
+
+guitar_factory = AcousticGuitarFactory()
+guitar = guitar_factory.create_guitar()
+guitar.play()  # Output: Playing an Acoustic Guitar.
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Factory Method design pattern allows for the creation of objects without specifying the exact class of the object that will be created. This promotes flexibility and scalability in your code, making it easier to introduce new types of products without modifying existing code.

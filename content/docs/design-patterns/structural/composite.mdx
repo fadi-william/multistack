@@ -1,0 +1,384 @@
+---
+title: "Composite"
+description: "The Composite design pattern helps you compose objects into tree structures to represent part-whole hierarchies."
+---
+
+The Composite design pattern helps you compose objects into tree structures to represent part-whole hierarchies. Instead of treating individual objects and groups of objects differently, you define a common interface that both implement. This keeps the client code simple since it can treat leaves and composites uniformly. As a result, you can build complex tree structures where branches and leaves share the same operations.
+
+## Key Concepts
+
+- Component: The base interface for all objects in the composition, declaring common operations for both leaves and composites.
+- Leaf: The end object of a composition that has no children.
+- Composite: The container that holds child components and implements operations by delegating to its children.
+- Client: The class that manipulates objects in the composition through the Component interface.
+
+## Benefits
+
+- It simplifies client code by allowing uniform treatment of individual objects and compositions.
+- It makes it easier to add new kinds of components without changing existing code.
+
+## Example
+
+Let's make the Composite pattern more concrete with a practical example. Imagine we have a guitar effects system where individual effects (reverb, delay) can be combined into effects chains. By using the Composite, we can treat a single effect and a chain of effects the same way.
+
+The diagram below illustrates how the Composite pattern is applied in our effects scenario: both individual effects (`Reverb`, `Delay`) and the `EffectsChain` implement the same `Effect` interface, allowing nested structures:
+
+<Mermaid chart={"classDiagram\n    class Effect {\n        <<interface>>\n        +applyEffect()\n    }\n    class Reverb {\n        +applyEffect()\n    }\n    class Delay {\n        +applyEffect()\n    }\n    class EffectsChain {\n        -effects: List~Effect~\n        +addEffect(Effect)\n        +removeEffect(Effect)\n        +applyEffect()\n    }\n\n    Effect <|.. Reverb\n    Effect <|.. Delay\n    Effect <|.. EffectsChain\n    EffectsChain o-- Effect"} />
+
+Now, let's see how this pattern comes to life in code by implementing a guitar effects chain that can contain individual effects or nested chains.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Component
+interface Effect {
+    void applyEffect();
+}
+
+// The Leaf
+class Reverb implements Effect {
+    @Override
+    public void applyEffect() {
+        System.out.println("Applying reverb");
+    }
+}
+
+// The Leaf
+class Delay implements Effect {
+    @Override
+    public void applyEffect() {
+        System.out.println("Applying delay");
+    }
+}
+
+// The Composite
+class EffectsChain implements Effect {
+    private List<Effect> effects = new ArrayList<>();
+
+    public void addEffect(Effect effect) {
+        effects.add(effect);
+    }
+
+    public void removeEffect(Effect effect) {
+        effects.remove(effect);
+    }
+
+    @Override
+    public void applyEffect() {
+        for (Effect effect : effects) {
+            effect.applyEffect();
+        }
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        Reverb reverb = new Reverb();
+        Delay delay = new Delay();
+
+        EffectsChain chain1 = new EffectsChain();
+        chain1.addEffect(reverb);
+        chain1.addEffect(delay);
+
+        Reverb reverb2 = new Reverb();
+        EffectsChain chain2 = new EffectsChain();
+        chain2.addEffect(reverb2);
+        chain2.addEffect(chain1);
+
+        chain2.applyEffect();
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Component
+interface Effect {
+    fun applyEffect()
+}
+
+// The Leaf
+class Reverb : Effect {
+    override fun applyEffect() {
+        println("Applying reverb")
+    }
+}
+
+// The Leaf
+class Delay : Effect {
+    override fun applyEffect() {
+        println("Applying delay")
+    }
+}
+
+// The Composite
+class EffectsChain : Effect {
+    private val effects = mutableListOf<Effect>()
+
+    fun addEffect(effect: Effect) {
+        effects.add(effect)
+    }
+
+    fun removeEffect(effect: Effect) {
+        effects.remove(effect)
+    }
+
+    override fun applyEffect() {
+        effects.forEach { it.applyEffect() }
+    }
+}
+
+// Client
+fun main() {
+    val reverb = Reverb()
+    val delay = Delay()
+
+    val chain1 = EffectsChain()
+    chain1.addEffect(reverb)
+    chain1.addEffect(delay)
+
+    val reverb2 = Reverb()
+    val chain2 = EffectsChain()
+    chain2.addEffect(reverb2)
+    chain2.addEffect(chain1)
+
+    chain2.applyEffect()
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Component
+interface Effect {
+    applyEffect(): void;
+}
+
+// The Leaf
+class Reverb implements Effect {
+    applyEffect(): void {
+        console.log("Applying reverb");
+    }
+}
+
+// The Leaf
+class Delay implements Effect {
+    applyEffect(): void {
+        console.log("Applying delay");
+    }
+}
+
+// The Composite
+class EffectsChain implements Effect {
+    private effects: Effect[] = [];
+
+    addEffect(effect: Effect): void {
+        this.effects.push(effect);
+    }
+
+    removeEffect(effect: Effect): void {
+        this.effects = this.effects.filter(e => e !== effect);
+    }
+
+    applyEffect(): void {
+        this.effects.forEach(effect => effect.applyEffect());
+    }
+}
+
+// Client
+const reverb = new Reverb();
+const delay = new Delay();
+
+const chain1 = new EffectsChain();
+chain1.addEffect(reverb);
+chain1.addEffect(delay);
+
+const reverb2 = new Reverb();
+const chain2 = new EffectsChain();
+chain2.addEffect(reverb2);
+chain2.addEffect(chain1);
+
+chain2.applyEffect();
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Component
+abstract class Effect {
+  void applyEffect();
+}
+
+// The Leaf
+class Reverb implements Effect {
+  @override
+  void applyEffect() {
+    print("Applying reverb");
+  }
+}
+
+// The Leaf
+class Delay implements Effect {
+  @override
+  void applyEffect() {
+    print("Applying delay");
+  }
+}
+
+// The Composite
+class EffectsChain implements Effect {
+  List<Effect> effects = [];
+
+  void addEffect(Effect effect) {
+    effects.add(effect);
+  }
+
+  void removeEffect(Effect effect) {
+    effects.remove(effect);
+  }
+
+  @override
+  void applyEffect() {
+    effects.forEach((effect) => effect.applyEffect());
+  }
+}
+
+// Client
+void main() {
+  Reverb reverb = Reverb();
+  Delay delay = Delay();
+
+  EffectsChain chain1 = EffectsChain();
+  chain1.addEffect(reverb);
+  chain1.addEffect(delay);
+
+  Reverb reverb2 = Reverb();
+  EffectsChain chain2 = EffectsChain();
+  chain2.addEffect(reverb2);
+  chain2.addEffect(chain1);
+
+  chain2.applyEffect();
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Component
+protocol Effect {
+    func applyEffect()
+}
+
+// The Leaf
+class Reverb: Effect {
+    func applyEffect() {
+        print("Applying reverb")
+    }
+}
+
+// The Leaf
+class Delay: Effect {
+    func applyEffect() {
+        print("Applying delay")
+    }
+}
+
+// The Composite
+class EffectsChain: Effect {
+    private var effects: [Effect] = []
+
+    func addEffect(_ effect: Effect) {
+        effects.append(effect)
+    }
+
+    func removeEffect(_ effect: Effect) {
+        effects.removeAll { $0 === effect }
+    }
+
+    func applyEffect() {
+        effects.forEach { $0.applyEffect() }
+    }
+}
+
+// Client
+let reverb = Reverb()
+let delay = Delay()
+
+let chain1 = EffectsChain()
+chain1.addEffect(reverb)
+chain1.addEffect(delay)
+
+let reverb2 = Reverb()
+let chain2 = EffectsChain()
+chain2.addEffect(reverb2)
+chain2.addEffect(chain1)
+
+chain2.applyEffect()
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+from abc import ABC, abstractmethod
+
+# The Component
+class Effect(ABC):
+    @abstractmethod
+    def apply_effect(self):
+        pass
+
+# The Leaf
+class Reverb(Effect):
+    def apply_effect(self):
+        print("Applying reverb")
+
+# The Leaf
+class Delay(Effect):
+    def apply_effect(self):
+        print("Applying delay")
+
+# The Composite
+class EffectsChain(Effect):
+    def __init__(self):
+        self.effects = []
+
+    def add_effect(self, effect):
+        self.effects.append(effect)
+
+    def remove_effect(self, effect):
+        self.effects.remove(effect)
+
+    def apply_effect(self):
+        for effect in self.effects:
+            effect.apply_effect()
+
+# Client
+reverb = Reverb()
+delay = Delay()
+
+chain1 = EffectsChain()
+chain1.add_effect(reverb)
+chain1.add_effect(delay)
+
+reverb2 = Reverb()
+chain2 = EffectsChain()
+chain2.add_effect(reverb2)
+chain2.add_effect(chain1)
+
+chain2.apply_effect()
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Composite pattern provides a way to treat a group of objects as a single object. It simplifies client code by allowing it to interact with individual components and compositions of components in a uniform manner. This pattern is useful when you have a hierarchical structure of objects and you want to perform operations on the entire structure or parts of it.

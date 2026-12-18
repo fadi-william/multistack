@@ -23,7 +23,8 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const raw = await page.data.getText('raw');
   const hasCode = raw.includes('<CodeTabs>');
   const markdownUrl = `/llms.mdx${page.url}.md`;
-  const [track, slug] = page.slugs;
+  const [track, ...rest] = page.slugs;
+  const slug = rest.join('/');
 
   return (
     <DocsPage toc={toc} full={page.data.full}>

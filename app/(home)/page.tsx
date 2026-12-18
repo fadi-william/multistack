@@ -67,7 +67,7 @@ const skillPreview: [string, string, string?, string?][] = [
 
 export default function HomePage() {
   const tracks = getTracks();
-  const pageCount = tracks.reduce((n, t) => n + t.pages.length, 0);
+  const pageCount = tracks.reduce((n, t) => n + t.pages.filter((p) => !p.isIndex).length, 0);
 
   return (
     <main className="flex-1">
@@ -152,13 +152,13 @@ export default function HomePage() {
             >
               <span className="flex items-center justify-between text-sm">
                 <span className="font-mono font-medium text-fd-primary">{String(i + 1).padStart(2, '0')}</span>
-                <span className="text-fd-muted-foreground">{t.pages.length} pages</span>
+                <span className="text-fd-muted-foreground">{t.pages.filter((p) => !p.isIndex).length} pages</span>
               </span>
               <span className="font-heading text-2xl font-semibold group-hover:text-fd-primary">{t.title}</span>
               <span className="leading-relaxed text-fd-muted-foreground">{trackBlurbs[t.slug]}</span>
               <span className="mt-auto border-t pt-3 text-sm text-fd-muted-foreground">
                 {t.pages
-                  .filter((p) => p.slug !== 'introduction')
+                  .filter((p) => !p.isIndex && p.path !== 'introduction')
                   .slice(0, 5)
                   .map((p) => p.title)
                   .join(' · ')}

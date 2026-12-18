@@ -1,0 +1,478 @@
+---
+title: "Flyweight"
+description: "The Flyweight design pattern helps you minimize memory usage by sharing as much data as possible with similar objects."
+---
+
+The Flyweight design pattern helps you minimize memory usage by sharing as much data as possible with similar objects. Instead of creating a new object for every instance, you separate intrinsic state (shared, immutable) from extrinsic state (unique, passed in). This keeps memory consumption low when dealing with large numbers of similar objects. As a result, you can support massive numbers of fine-grained objects efficiently.
+
+## Key Concepts
+
+- Flyweight: The interface through which flyweights receive and act on extrinsic state.
+- Concrete Flyweight: The class that implements the Flyweight interface and stores intrinsic (shared) state.
+- Flyweight Factory: The class that creates and manages flyweight objects, ensuring they are shared properly.
+- Client: The class that maintains references to flyweights and computes or stores extrinsic state.
+
+## Benefits
+
+- It reduces memory usage by sharing objects with common intrinsic state.
+- It improves performance by reducing the number of objects created.
+
+## Example
+
+Let's make the Flyweight pattern more concrete with a practical example. Imagine we have a guitar effects system where many pedals share the same effect type but have different user settings. By using the Flyweight, we can share the effect type (intrinsic state) while passing in settings (extrinsic state) at runtime.
+
+The diagram below illustrates how the Flyweight pattern is applied in our effects scenario: the `GuitarEffectFactory` manages shared effect instances (`ChorusEffect`, `DelayEffect`) while `GuitarSettings` represents the varying extrinsic state:
+
+<Mermaid chart={"classDiagram\n    class GuitarEffect {\n        <<interface>>\n        +applyEffect(GuitarSettings)\n    }\n    class ChorusEffect {\n        -effectType: String\n        +applyEffect(GuitarSettings)\n    }\n    class DelayEffect {\n        -effectType: String\n        +applyEffect(GuitarSettings)\n    }\n    class GuitarEffectFactory {\n        -effects: Map~String, GuitarEffect~$\n        +getEffect(String)$ GuitarEffect\n    }\n    class GuitarSettings {\n        -intensity: int\n        -speed: int\n        +toString() String\n    }\n\n    GuitarEffect <|.. ChorusEffect\n    GuitarEffect <|.. DelayEffect\n    GuitarEffectFactory ..> GuitarEffect : manages\n    GuitarEffect ..> GuitarSettings : uses"} />
+
+Now, let's see how this pattern comes to life in code by implementing a flyweight factory that shares effect objects across multiple usages.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Flyweight interface
+interface GuitarEffect {
+    void applyEffect(GuitarSettings settings);
+}
+
+// The Concrete Flyweight
+class ChorusEffect implements GuitarEffect {
+    private String effectType = "Chorus";
+
+    @Override
+    public void applyEffect(GuitarSettings settings) {
+        System.out.println("Applying " + effectType + " effect with settings: " + settings.toString());
+    }
+}
+
+// The Concrete Flyweight
+class DelayEffect implements GuitarEffect {
+    private String effectType = "Delay";
+
+    @Override
+    public void applyEffect(GuitarSettings settings) {
+        System.out.println("Applying " + effectType + " effect with settings: " + settings.toString());
+    }
+}
+
+// The Flyweight Factory
+class GuitarEffectFactory {
+    private static final Map<String, GuitarEffect> effects = new HashMap<>();
+
+    public static GuitarEffect getEffect(String effectType) {
+        GuitarEffect effect = effects.get(effectType);
+
+        if (effect == null) {
+            switch (effectType) {
+                case "Chorus":
+                    effect = new ChorusEffect();
+                    break;
+                case "Delay":
+                    effect = new DelayEffect();
+                    break;
+                default:
+                    throw new IllegalArgumentException("Effect type not supported");
+            }
+            effects.put(effectType, effect);
+        }
+        return effect;
+    }
+}
+
+// The Extrinsic state
+class GuitarSettings {
+    private int intensity;
+    private int speed;
+
+    public GuitarSettings(int intensity, int speed) {
+        this.intensity = intensity;
+        this.speed = speed;
+    }
+
+    @Override
+    public String toString() {
+        return "Intensity: " + intensity + ", Speed: " + speed;
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        GuitarEffect chorus = GuitarEffectFactory.getEffect("Chorus");
+        GuitarEffect delay = GuitarEffectFactory.getEffect("Delay");
+
+        GuitarSettings settings1 = new GuitarSettings(5, 10);
+        GuitarSettings settings2 = new GuitarSettings(7, 12);
+
+        chorus.applyEffect(settings1);
+        delay.applyEffect(settings2);
+        chorus.applyEffect(settings2);
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Flyweight interface
+interface GuitarEffect {
+    fun applyEffect(settings: GuitarSettings)
+}
+
+// The Concrete Flyweight
+class ChorusEffect : GuitarEffect {
+    private val effectType = "Chorus"
+
+    override fun applyEffect(settings: GuitarSettings) {
+        println("Applying $effectType effect with settings: $settings")
+    }
+}
+
+// The Concrete Flyweight
+class DelayEffect : GuitarEffect {
+    private val effectType = "Delay"
+
+    override fun applyEffect(settings: GuitarSettings) {
+        println("Applying $effectType effect with settings: $settings")
+    }
+}
+
+// The Flyweight Factory
+object GuitarEffectFactory {
+    private val effects = mutableMapOf<String, GuitarEffect>()
+
+    fun getEffect(effectType: String): GuitarEffect {
+        return effects.getOrPut(effectType) {
+            when (effectType) {
+                "Chorus" -> ChorusEffect()
+                "Delay" -> DelayEffect()
+                else -> throw IllegalArgumentException("Effect type not supported")
+            }
+        }
+    }
+}
+
+// The Extrinsic state
+data class GuitarSettings(val intensity: Int, val speed: Int)
+
+// Client
+fun main() {
+    val chorus = GuitarEffectFactory.getEffect("Chorus")
+    val delay = GuitarEffectFactory.getEffect("Delay")
+
+    val settings1 = GuitarSettings(5, 10)
+    val settings2 = GuitarSettings(7, 12)
+
+    chorus.applyEffect(settings1)
+    delay.applyEffect(settings2)
+    chorus.applyEffect(settings2)
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Flyweight interface
+interface GuitarEffect {
+    applyEffect(settings: GuitarSettings): void;
+}
+
+// The Concrete Flyweight
+class ChorusEffect implements GuitarEffect {
+    private effectType: string = "Chorus";
+
+    applyEffect(settings: GuitarSettings): void {
+        console.log(`Applying ${this.effectType} effect with settings: ${settings.toString()}`);
+    }
+}
+
+// The Concrete Flyweight
+class DelayEffect implements GuitarEffect {
+    private effectType: string = "Delay";
+
+    applyEffect(settings: GuitarSettings): void {
+        console.log(`Applying ${this.effectType} effect with settings: ${settings.toString()}`);
+    }
+}
+
+// The Flyweight Factory
+class GuitarEffectFactory {
+    private static effects: { [key: string]: GuitarEffect } = {};
+
+    static getEffect(effectType: string): GuitarEffect {
+        if (!GuitarEffectFactory.effects[effectType]) {
+            switch (effectType) {
+                case "Chorus":
+                    GuitarEffectFactory.effects[effectType] = new ChorusEffect();
+                    break;
+                case "Delay":
+                    GuitarEffectFactory.effects[effectType] = new DelayEffect();
+                    break;
+                default:
+                    throw new Error("Effect type not supported");
+            }
+        }
+        return GuitarEffectFactory.effects[effectType];
+    }
+}
+
+// The Extrinsic state
+class GuitarSettings {
+    private intensity: number;
+    private speed: number;
+
+    constructor(intensity: number, speed: number) {
+        this.intensity = intensity;
+        this.speed = speed;
+    }
+
+    toString(): string {
+        return `Intensity: ${this.intensity}, Speed: ${this.speed}`;
+    }
+}
+
+// Client
+function main() {
+    const chorus = GuitarEffectFactory.getEffect("Chorus");
+    const delay = GuitarEffectFactory.getEffect("Delay");
+
+    const settings1 = new GuitarSettings(5, 10);
+    const settings2 = new GuitarSettings(7, 12);
+
+    chorus.applyEffect(settings1);
+    delay.applyEffect(settings2);
+    chorus.applyEffect(settings2);
+}
+
+main();
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Flyweight interface
+abstract class GuitarEffect {
+  void applyEffect(GuitarSettings settings);
+}
+
+// The Concrete Flyweight
+class ChorusEffect implements GuitarEffect {
+  final String effectType = "Chorus";
+
+  @override
+  void applyEffect(GuitarSettings settings) {
+    print("Applying $effectType effect with settings: ${settings.toString()}");
+  }
+}
+
+// The Concrete Flyweight
+class DelayEffect implements GuitarEffect {
+  final String effectType = "Delay";
+
+  @override
+  void applyEffect(GuitarSettings settings) {
+    print("Applying $effectType effect with settings: ${settings.toString()}");
+  }
+}
+
+// The Flyweight Factory
+class GuitarEffectFactory {
+  static final Map<String, GuitarEffect> _effects = {};
+
+  static GuitarEffect getEffect(String effectType) {
+    if (!_effects.containsKey(effectType)) {
+      switch (effectType) {
+        case "Chorus":
+          _effects[effectType] = ChorusEffect();
+          break;
+        case "Delay":
+          _effects[effectType] = DelayEffect();
+          break;
+        default:
+          throw ArgumentError("Effect type not supported");
+      }
+    }
+    return _effects[effectType]!;
+  }
+}
+
+// The Extrinsic state
+class GuitarSettings {
+  final int intensity;
+  final int speed;
+
+  GuitarSettings(this.intensity, this.speed);
+
+  @override
+  String toString() {
+    return "Intensity: $intensity, Speed: $speed";
+  }
+}
+
+// Client
+void main() {
+  final chorus = GuitarEffectFactory.getEffect("Chorus");
+  final delay = GuitarEffectFactory.getEffect("Delay");
+
+  final settings1 = GuitarSettings(5, 10);
+  final settings2 = GuitarSettings(7, 12);
+
+  chorus.applyEffect(settings1);
+  delay.applyEffect(settings2);
+  chorus.applyEffect(settings2);
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Flyweight interface
+protocol GuitarEffect {
+    func applyEffect(settings: GuitarSettings)
+}
+
+// The Concrete Flyweight
+class ChorusEffect: GuitarEffect {
+    private let effectType = "Chorus"
+
+    func applyEffect(settings: GuitarSettings) {
+        print("Applying \(effectType) effect with settings: \(settings.toString())")
+    }
+}
+
+// The Concrete Flyweight
+class DelayEffect: GuitarEffect {
+    private let effectType = "Delay"
+
+    func applyEffect(settings: GuitarSettings) {
+        print("Applying \(effectType) effect with settings: \(settings.toString())")
+    }
+}
+
+// The Flyweight Factory
+class GuitarEffectFactory {
+    private static var effects: [String: GuitarEffect] = [:]
+
+    static func getEffect(effectType: String) -> GuitarEffect {
+        if let effect = effects[effectType] {
+            return effect
+        } else {
+            var newEffect: GuitarEffect
+            switch effectType {
+            case "Chorus":
+                newEffect = ChorusEffect()
+            case "Delay":
+                newEffect = DelayEffect()
+            default:
+                fatalError("Effect type not supported")
+            }
+            effects[effectType] = newEffect
+            return newEffect
+        }
+    }
+}
+
+// The Extrinsic state
+class GuitarSettings {
+    let intensity: Int
+    let speed: Int
+
+    init(intensity: Int, speed: Int) {
+        self.intensity = intensity
+        self.speed = speed
+    }
+
+    func toString() -> String {
+        return "Intensity: \(intensity), Speed: \(speed)"
+    }
+}
+
+// Client
+func main() {
+    let chorus = GuitarEffectFactory.getEffect(effectType: "Chorus")
+    let delay = GuitarEffectFactory.getEffect(effectType: "Delay")
+
+    let settings1 = GuitarSettings(intensity: 5, speed: 10)
+    let settings2 = GuitarSettings(intensity: 7, speed: 12)
+
+    chorus.applyEffect(settings: settings1)
+    delay.applyEffect(settings: settings2)
+    chorus.applyEffect(settings: settings2)
+}
+
+main()
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Flyweight interface
+class GuitarEffect:
+    def apply_effect(self, settings):
+        pass
+
+# The Concrete Flyweight
+class ChorusEffect(GuitarEffect):
+    def __init__(self):
+        self.effect_type = "Chorus"
+
+    def apply_effect(self, settings):
+        print(f"Applying {self.effect_type} effect with settings: {settings}")
+
+# The Concrete Flyweight
+class DelayEffect(GuitarEffect):
+    def __init__(self):
+        self.effect_type = "Delay"
+
+    def apply_effect(self, settings):
+        print(f"Applying {self.effect_type} effect with settings: {settings}")
+
+# The Flyweight Factory
+class GuitarEffectFactory:
+    _effects = {}
+
+    @staticmethod
+    def get_effect(effect_type):
+        if effect_type not in GuitarEffectFactory._effects:
+            if effect_type == "Chorus":
+                GuitarEffectFactory._effects[effect_type] = ChorusEffect()
+            elif effect_type == "Delay":
+                GuitarEffectFactory._effects[effect_type] = DelayEffect()
+            else:
+                raise ValueError("Effect type not supported")
+        return GuitarEffectFactory._effects[effect_type]
+
+# The Extrinsic state
+class GuitarSettings:
+    def __init__(self, intensity, speed):
+        self.intensity = intensity
+        self.speed = speed
+
+    def __str__(self):
+        return f"Intensity: {self.intensity}, Speed: {self.speed}"
+
+# Client
+if __name__ == "__main__":
+    chorus = GuitarEffectFactory.get_effect("Chorus")
+    delay = GuitarEffectFactory.get_effect("Delay")
+
+    settings1 = GuitarSettings(5, 10)
+    settings2 = GuitarSettings(7, 12)
+
+    chorus.apply_effect(settings1)
+    delay.apply_effect(settings2)
+    chorus.apply_effect(settings2)
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Flyweight pattern optimizes memory usage by sharing common parts of state between multiple objects, rather than keeping independent copies of the same information. This is achieved by separating the intrinsic state (which is shared and immutable) from the extrinsic state (which is unique to each object and passed to the flyweight methods). This pattern is particularly useful when dealing with a large number of similar objects, such as in graphical applications, text editors, or simulations.

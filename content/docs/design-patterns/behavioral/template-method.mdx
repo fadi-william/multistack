@@ -1,0 +1,509 @@
+---
+title: "Template Method"
+description: "The Template Method design pattern helps you define the skeleton of an algorithm in a base class while letting subclasses override specific steps."
+---
+
+The Template Method design pattern helps you define the skeleton of an algorithm in a base class while letting subclasses override specific steps. Instead of duplicating the algorithm structure in each subclass, you define it once in the superclass. This keeps the algorithm's structure in one place while allowing customization of individual steps. As a result, you can reuse the overall algorithm while varying specific details.
+
+## Key Concepts
+
+- Abstract Class: The class that defines the template method containing the algorithm skeleton and abstract steps.
+- Concrete Class: The class that implements the abstract steps to provide specific behavior.
+
+## Benefits
+
+- It promotes code reuse by defining the algorithm structure once.
+- It allows subclasses to customize specific steps without changing the overall algorithm.
+
+## Example
+
+Let's make the Template Method pattern more concrete with a practical example. Imagine we have a guitar building process where the steps are always the same (select wood, apply finish, add hardware, setup strings), but the specifics vary for different guitar types. By using the Template Method, we define the process once and let subclasses customize each step.
+
+The diagram below illustrates how the Template Method pattern is applied in our guitar building scenario: the `GuitarBuilder` defines the algorithm skeleton with `buildGuitar()`, and subclasses like `StratocasterBuilder` and `LesPaulBuilder` implement the specific steps:
+
+<Mermaid chart={"classDiagram\n    class GuitarBuilder {\n        <<abstract>>\n        +buildGuitar()\n        +selectWood()*\n        +applyFinish()*\n        +addHardware()*\n        +setupStrings()*\n        +finalAssembly()\n    }\n    class StratocasterBuilder {\n        +selectWood()\n        +applyFinish()\n        +addHardware()\n        +setupStrings()\n    }\n    class LesPaulBuilder {\n        +selectWood()\n        +applyFinish()\n        +addHardware()\n        +setupStrings()\n    }\n\n    GuitarBuilder <|-- StratocasterBuilder\n    GuitarBuilder <|-- LesPaulBuilder"} />
+
+Now, let's see how this pattern comes to life in code by implementing a guitar building process with customizable steps.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// Abstract class defining the template method
+abstract class GuitarBuilder {
+    // Template method
+    public final void buildGuitar() {
+        selectWood();
+        applyFinish();
+        addHardware();
+        setupStrings();
+        finalAssembly();
+    }
+
+    // Abstract methods to be implemented by subclasses
+    abstract void selectWood();
+    abstract void applyFinish();
+    abstract void addHardware();
+    abstract void setupStrings();
+
+    // Concrete method
+    void finalAssembly() {
+        System.out.println("Final assembly and quality check.");
+    }
+}
+
+// Concrete class for building a Stratocaster
+class StratocasterBuilder extends GuitarBuilder {
+    @Override
+    void selectWood() {
+        System.out.println("Selecting Alder wood for Stratocaster body.");
+    }
+
+    @Override
+    void applyFinish() {
+        System.out.println("Applying Sunburst finish to Stratocaster.");
+    }
+
+    @Override
+    void addHardware() {
+        System.out.println("Adding Stratocaster hardware (pickups, bridge, tuners).");
+    }
+
+    @Override
+    void setupStrings() {
+        System.out.println("Setting up strings for Stratocaster.");
+    }
+}
+
+// Concrete class for building a Les Paul
+class LesPaulBuilder extends GuitarBuilder {
+    @Override
+    void selectWood() {
+        System.out.println("Selecting Mahogany wood with Maple top for Les Paul body.");
+    }
+
+    @Override
+    void applyFinish() {
+        System.out.println("Applying Cherry Sunburst finish to Les Paul.");
+    }
+
+    @Override
+    void addHardware() {
+        System.out.println("Adding Les Paul hardware (pickups, bridge, tuners).");
+    }
+
+    @Override
+    void setupStrings() {
+        System.out.println("Setting up strings for Les Paul.");
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        GuitarBuilder stratBuilder = new StratocasterBuilder();
+        stratBuilder.buildGuitar();
+
+        System.out.println("---");
+
+        GuitarBuilder lesPaulBuilder = new LesPaulBuilder();
+        lesPaulBuilder.buildGuitar();
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// Abstract class defining the template method
+abstract class GuitarBuilder {
+    // Template method
+    fun buildGuitar() {
+        selectWood()
+        applyFinish()
+        addHardware()
+        setupStrings()
+        finalAssembly()
+    }
+
+    // Abstract methods to be implemented by subclasses
+    abstract fun selectWood()
+    abstract fun applyFinish()
+    abstract fun addHardware()
+    abstract fun setupStrings()
+
+    // Concrete method
+    fun finalAssembly() {
+        println("Final assembly and quality check.")
+    }
+}
+
+// Concrete class for building a Stratocaster
+class StratocasterBuilder : GuitarBuilder() {
+    override fun selectWood() {
+        println("Selecting Alder wood for Stratocaster body.")
+    }
+
+    override fun applyFinish() {
+        println("Applying Sunburst finish to Stratocaster.")
+    }
+
+    override fun addHardware() {
+        println("Adding Stratocaster hardware (pickups, bridge, tuners).")
+    }
+
+    override fun setupStrings() {
+        println("Setting up strings for Stratocaster.")
+    }
+}
+
+// Concrete class for building a Les Paul
+class LesPaulBuilder : GuitarBuilder() {
+    override fun selectWood() {
+        println("Selecting Mahogany wood with Maple top for Les Paul body.")
+    }
+
+    override fun applyFinish() {
+        println("Applying Cherry Sunburst finish to Les Paul.")
+    }
+
+    override fun addHardware() {
+        println("Adding Les Paul hardware (pickups, bridge, tuners).")
+    }
+
+    override fun setupStrings() {
+        println("Setting up strings for Les Paul.")
+    }
+}
+
+// Client
+fun main() {
+    val stratBuilder = StratocasterBuilder()
+    stratBuilder.buildGuitar()
+
+    println("---")
+
+    val lesPaulBuilder = LesPaulBuilder()
+    lesPaulBuilder.buildGuitar()
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// Abstract class defining the template method
+abstract class GuitarBuilder {
+    // Template method
+    buildGuitar(): void {
+        this.selectWood();
+        this.applyFinish();
+        this.addHardware();
+        this.setupStrings();
+        this.finalAssembly();
+    }
+
+    // Abstract methods to be implemented by subclasses
+    abstract selectWood(): void;
+    abstract applyFinish(): void;
+    abstract addHardware(): void;
+    abstract setupStrings(): void;
+
+    // Concrete method
+    finalAssembly(): void {
+        console.log("Final assembly and quality check.");
+    }
+}
+
+// Concrete class for building a Stratocaster
+class StratocasterBuilder extends GuitarBuilder {
+    selectWood(): void {
+        console.log("Selecting Alder wood for Stratocaster body.");
+    }
+
+    applyFinish(): void {
+        console.log("Applying Sunburst finish to Stratocaster.");
+    }
+
+    addHardware(): void {
+        console.log("Adding Stratocaster hardware (pickups, bridge, tuners).");
+    }
+
+    setupStrings(): void {
+        console.log("Setting up strings for Stratocaster.");
+    }
+}
+
+// Concrete class for building a Les Paul
+class LesPaulBuilder extends GuitarBuilder {
+    selectWood(): void {
+        console.log("Selecting Mahogany wood with Maple top for Les Paul body.");
+    }
+
+    applyFinish(): void {
+        console.log("Applying Cherry Sunburst finish to Les Paul.");
+    }
+
+    addHardware(): void {
+        console.log("Adding Les Paul hardware (pickups, bridge, tuners).");
+    }
+
+    setupStrings(): void {
+        console.log("Setting up strings for Les Paul.");
+    }
+}
+
+// Client
+const stratBuilder = new StratocasterBuilder();
+stratBuilder.buildGuitar();
+
+console.log("---");
+
+const lesPaulBuilder = new LesPaulBuilder();
+lesPaulBuilder.buildGuitar();
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// Abstract class defining the template method
+abstract class GuitarBuilder {
+    // Template method
+    void buildGuitar() {
+        selectWood();
+        applyFinish();
+        addHardware();
+        setupStrings();
+        finalAssembly();
+    }
+
+    // Abstract methods to be implemented by subclasses
+    void selectWood();
+    void applyFinish();
+    void addHardware();
+    void setupStrings();
+
+    // Concrete method
+    void finalAssembly() {
+        print("Final assembly and quality check.");
+    }
+}
+
+// Concrete class for building a Stratocaster
+class StratocasterBuilder extends GuitarBuilder {
+    @override
+    void selectWood() {
+        print("Selecting Alder wood for Stratocaster body.");
+    }
+
+    @override
+    void applyFinish() {
+        print("Applying Sunburst finish to Stratocaster.");
+    }
+
+    @override
+    void addHardware() {
+        print("Adding Stratocaster hardware (pickups, bridge, tuners).");
+    }
+
+    @override
+    void setupStrings() {
+        print("Setting up strings for Stratocaster.");
+    }
+}
+
+// Concrete class for building a Les Paul
+class LesPaulBuilder extends GuitarBuilder {
+    @override
+    void selectWood() {
+        print("Selecting Mahogany wood with Maple top for Les Paul body.");
+    }
+
+    @override
+    void applyFinish() {
+        print("Applying Cherry Sunburst finish to Les Paul.");
+    }
+
+    @override
+    void addHardware() {
+        print("Adding Les Paul hardware (pickups, bridge, tuners).");
+    }
+
+    @override
+    void setupStrings() {
+        print("Setting up strings for Les Paul.");
+    }
+}
+
+// Client
+void main() {
+    GuitarBuilder stratBuilder = StratocasterBuilder();
+    stratBuilder.buildGuitar();
+
+    print("---");
+
+    GuitarBuilder lesPaulBuilder = LesPaulBuilder();
+    lesPaulBuilder.buildGuitar();
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// Abstract class defining the template method
+class GuitarBuilder {
+    // Template method
+    func buildGuitar() {
+        selectWood()
+        applyFinish()
+        addHardware()
+        setupStrings()
+        finalAssembly()
+    }
+
+    // Abstract methods to be implemented by subclasses
+    func selectWood() {
+        fatalError("Must override")
+    }
+    func applyFinish() {
+        fatalError("Must override")
+    }
+    func addHardware() {
+        fatalError("Must override")
+    }
+    func setupStrings() {
+        fatalError("Must override")
+    }
+
+    // Concrete method
+    func finalAssembly() {
+        print("Final assembly and quality check.")
+    }
+}
+
+// Concrete class for building a Stratocaster
+class StratocasterBuilder: GuitarBuilder {
+    override func selectWood() {
+        print("Selecting Alder wood for Stratocaster body.")
+    }
+
+    override func applyFinish() {
+        print("Applying Sunburst finish to Stratocaster.")
+    }
+
+    override func addHardware() {
+        print("Adding Stratocaster hardware (pickups, bridge, tuners).")
+    }
+
+    override func setupStrings() {
+        print("Setting up strings for Stratocaster.")
+    }
+}
+
+// Concrete class for building a Les Paul
+class LesPaulBuilder: GuitarBuilder {
+    override func selectWood() {
+        print("Selecting Mahogany wood with Maple top for Les Paul body.")
+    }
+
+    override func applyFinish() {
+        print("Applying Cherry Sunburst finish to Les Paul.")
+    }
+
+    override func addHardware() {
+        print("Adding Les Paul hardware (pickups, bridge, tuners).")
+    }
+
+    override func setupStrings() {
+        print("Setting up strings for Les Paul.")
+    }
+}
+
+// Client
+let stratBuilder = StratocasterBuilder()
+stratBuilder.buildGuitar()
+
+print("---")
+
+let lesPaulBuilder = LesPaulBuilder()
+lesPaulBuilder.buildGuitar()
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# Abstract class defining the template method
+class GuitarBuilder:
+    # Template method
+    def build_guitar(self):
+        self.select_wood()
+        self.apply_finish()
+        self.add_hardware()
+        self.setup_strings()
+        self.final_assembly()
+
+    # Abstract methods to be implemented by subclasses
+    def select_wood(self):
+        raise NotImplementedError
+
+    def apply_finish(self):
+        raise NotImplementedError
+
+    def add_hardware(self):
+        raise NotImplementedError
+
+    def setup_strings(self):
+        raise NotImplementedError
+
+    # Concrete method
+    def final_assembly(self):
+        print("Final assembly and quality check.")
+
+# Concrete class for building a Stratocaster
+class StratocasterBuilder(GuitarBuilder):
+    def select_wood(self):
+        print("Selecting Alder wood for Stratocaster body.")
+
+    def apply_finish(self):
+        print("Applying Sunburst finish to Stratocaster.")
+
+    def add_hardware(self):
+        print("Adding Stratocaster hardware (pickups, bridge, tuners).")
+
+    def setup_strings(self):
+        print("Setting up strings for Stratocaster.")
+
+# Concrete class for building a Les Paul
+class LesPaulBuilder(GuitarBuilder):
+    def select_wood(self):
+        print("Selecting Mahogany wood with Maple top for Les Paul body.")
+
+    def apply_finish(self):
+        print("Applying Cherry Sunburst finish to Les Paul.")
+
+    def add_hardware(self):
+        print("Adding Les Paul hardware (pickups, bridge, tuners).")
+
+    def setup_strings(self):
+        print("Setting up strings for Les Paul.")
+
+# Client
+strat_builder = StratocasterBuilder()
+strat_builder.build_guitar()
+
+print("---")
+
+les_paul_builder = LesPaulBuilder()
+les_paul_builder.build_guitar()
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Template Method pattern provides a way to define the skeleton of an algorithm in a superclass, allowing subclasses to override specific steps without changing the algorithm's structure.

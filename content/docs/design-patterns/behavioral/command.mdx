@@ -1,0 +1,450 @@
+---
+title: "Command"
+description: "The Command design pattern helps you turn requests into stand-alone objects that contain all information about the request."
+---
+
+The Command design pattern helps you turn requests into stand-alone objects that contain all information about the request. Instead of calling methods directly, you encapsulate the request in a command object. This keeps the invoker decoupled from the receiver and allows you to queue, log, or undo operations. As a result, you can parameterize objects with operations and support reversible actions.
+
+## Key Concepts
+
+- Command: The interface that declares the execute method for all commands.
+- Concrete Command: The class that binds a receiver to an action and implements execute by invoking operations on the receiver.
+- Invoker: The class that asks the command to carry out the request.
+- Receiver: The class that knows how to perform the actual operations.
+
+## Benefits
+
+- It decouples objects that invoke operations from those that perform them.
+- It supports undoable operations and command queuing.
+
+## Example
+
+Let's make the Command pattern more concrete with a practical example. Imagine we have guitar effects that we want to apply and undo. By using the Command, we can encapsulate each effect application as a command object that knows how to execute and reverse itself.
+
+The diagram below illustrates how the Command pattern is applied in our effects scenario: the `ApplyEffectCommand` encapsulates the action of applying an effect, and the `GuitarEffectInvoker` triggers commands without knowing the details:
+
+<Mermaid chart={"classDiagram\n    class Command {\n        <<interface>>\n        +execute()\n        +undo()\n    }\n    class ApplyEffectCommand {\n        -guitarEffect: GuitarEffect\n        +execute()\n        +undo()\n    }\n    class GuitarEffect {\n        -effectName: String\n        +applyEffect()\n        +removeEffect()\n    }\n    class GuitarEffectInvoker {\n        -command: Command\n        +setCommand(Command)\n        +executeCommand()\n        +undoCommand()\n    }\n\n    Command <|.. ApplyEffectCommand\n    ApplyEffectCommand o-- GuitarEffect\n    GuitarEffectInvoker o-- Command"} />
+
+Now, let's see how this pattern comes to life in code by implementing guitar effect commands that can be executed and undone.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+// The Command interface
+interface Command {
+    void execute();
+    void undo();
+}
+
+// The Receiver
+class GuitarEffect {
+    private String effectName;
+
+    public GuitarEffect(String effectName) {
+        this.effectName = effectName;
+    }
+
+    public void applyEffect() {
+        System.out.println("Applying " + effectName + " effect.");
+    }
+
+    public void removeEffect() {
+        System.out.println("Removing " + effectName + " effect.");
+    }
+}
+
+// The Concrete Command
+class ApplyEffectCommand implements Command {
+    private GuitarEffect guitarEffect;
+
+    public ApplyEffectCommand(GuitarEffect guitarEffect) {
+        this.guitarEffect = guitarEffect;
+    }
+
+    @Override
+    public void execute() {
+        guitarEffect.applyEffect();
+    }
+
+    @Override
+    public void undo() {
+        guitarEffect.removeEffect();
+    }
+}
+
+// The Invoker
+class GuitarEffectInvoker {
+    private Command command;
+
+    public void setCommand(Command command) {
+        this.command = command;
+    }
+
+    public void executeCommand() {
+        command.execute();
+    }
+
+    public void undoCommand() {
+        command.undo();
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        GuitarEffect chorus = new GuitarEffect("Chorus");
+        ApplyEffectCommand applyChorusCommand = new ApplyEffectCommand(chorus);
+
+        GuitarEffectInvoker invoker = new GuitarEffectInvoker();
+        invoker.setCommand(applyChorusCommand);
+
+        invoker.executeCommand(); // Output: Applying Chorus effect.
+        invoker.undoCommand();    // Output: Removing Chorus effect.
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+// The Command interface
+interface Command {
+    fun execute()
+    fun undo()
+}
+
+// The Receiver
+class GuitarEffect(private val effectName: String) {
+    fun applyEffect() {
+        println("Applying $effectName effect.")
+    }
+
+    fun removeEffect() {
+        println("Removing $effectName effect.")
+    }
+}
+
+// The Concrete Command
+class ApplyEffectCommand(private val guitarEffect: GuitarEffect) : Command {
+    override fun execute() {
+        guitarEffect.applyEffect()
+    }
+
+    override fun undo() {
+        guitarEffect.removeEffect()
+    }
+}
+
+// The Invoker
+class GuitarEffectInvoker {
+    private lateinit var command: Command
+
+    fun setCommand(command: Command) {
+        this.command = command
+    }
+
+    fun executeCommand() {
+        command.execute()
+    }
+
+    fun undoCommand() {
+        command.undo()
+    }
+}
+
+// Client
+fun main() {
+    val chorus = GuitarEffect("Chorus")
+    val applyChorusCommand = ApplyEffectCommand(chorus)
+
+    val invoker = GuitarEffectInvoker()
+    invoker.setCommand(applyChorusCommand)
+
+    invoker.executeCommand() // Output: Applying Chorus effect.
+    invoker.undoCommand()    // Output: Removing Chorus effect.
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// The Command interface
+interface Command {
+    execute(): void;
+    undo(): void;
+}
+
+// The Receiver
+class GuitarEffect {
+    private effectName: string;
+
+    constructor(effectName: string) {
+        this.effectName = effectName;
+    }
+
+    public applyEffect(): void {
+        console.log(`Applying ${this.effectName} effect.`);
+    }
+
+    public removeEffect(): void {
+        console.log(`Removing ${this.effectName} effect.`);
+    }
+}
+
+// The Concrete Command
+class ApplyEffectCommand implements Command {
+    private guitarEffect: GuitarEffect;
+
+    constructor(guitarEffect: GuitarEffect) {
+        this.guitarEffect = guitarEffect;
+    }
+
+    public execute(): void {
+        this.guitarEffect.applyEffect();
+    }
+
+    public undo(): void {
+        this.guitarEffect.removeEffect();
+    }
+}
+
+// The Invoker
+class GuitarEffectInvoker {
+    private command: Command;
+
+    public setCommand(command: Command): void {
+        this.command = command;
+    }
+
+    public executeCommand(): void {
+        this.command.execute();
+    }
+
+    public undoCommand(): void {
+        this.command.undo();
+    }
+}
+
+// Client
+const chorus = new GuitarEffect("Chorus");
+const applyChorusCommand = new ApplyEffectCommand(chorus);
+
+const invoker = new GuitarEffectInvoker();
+invoker.setCommand(applyChorusCommand);
+
+invoker.executeCommand(); // Output: Applying Chorus effect.
+invoker.undoCommand();    // Output: Removing Chorus effect.
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// The Command interface
+abstract class Command {
+  void execute();
+  void undo();
+}
+
+// The Receiver
+class GuitarEffect {
+  final String effectName;
+
+  GuitarEffect(this.effectName);
+
+  void applyEffect() {
+    print('Applying $effectName effect.');
+  }
+
+  void removeEffect() {
+    print('Removing $effectName effect.');
+  }
+}
+
+// The Concrete Command
+class ApplyEffectCommand implements Command {
+  final GuitarEffect guitarEffect;
+
+  ApplyEffectCommand(this.guitarEffect);
+
+  @override
+  void execute() {
+    guitarEffect.applyEffect();
+  }
+
+  @override
+  void undo() {
+    guitarEffect.removeEffect();
+  }
+}
+
+// The Invoker
+class GuitarEffectInvoker {
+  late Command _command;
+
+  void setCommand(Command command) {
+    _command = command;
+  }
+
+  void executeCommand() {
+    _command.execute();
+  }
+
+  void undoCommand() {
+    _command.undo();
+  }
+}
+
+// Client
+void main() {
+  final chorus = GuitarEffect('Chorus');
+  final applyChorusCommand = ApplyEffectCommand(chorus);
+
+  final invoker = GuitarEffectInvoker();
+  invoker.setCommand(applyChorusCommand);
+
+  invoker.executeCommand(); // Output: Applying Chorus effect.
+  invoker.undoCommand(); // Output: Removing Chorus effect.
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// The Command interface
+protocol Command {
+    func execute()
+    func undo()
+}
+
+// The Receiver
+class GuitarEffect {
+    private let effectName: String
+
+    init(effectName: String) {
+        self.effectName = effectName
+    }
+
+    func applyEffect() {
+        print("Applying \(effectName) effect.")
+    }
+
+    func removeEffect() {
+        print("Removing \(effectName) effect.")
+    }
+}
+
+// The Concrete Command
+class ApplyEffectCommand: Command {
+    private let guitarEffect: GuitarEffect
+
+    init(guitarEffect: GuitarEffect) {
+        self.guitarEffect = guitarEffect
+    }
+
+    func execute() {
+        guitarEffect.applyEffect()
+    }
+
+    func undo() {
+        guitarEffect.removeEffect()
+    }
+}
+
+// The Invoker
+class GuitarEffectInvoker {
+    private var command: Command?
+
+    func setCommand(command: Command) {
+        self.command = command
+    }
+
+    func executeCommand() {
+        command?.execute()
+    }
+
+    func undoCommand() {
+        command?.undo()
+    }
+}
+
+// Client
+let chorus = GuitarEffect(effectName: "Chorus")
+let applyChorusCommand = ApplyEffectCommand(guitarEffect: chorus)
+
+let invoker = GuitarEffectInvoker()
+invoker.setCommand(command: applyChorusCommand)
+
+invoker.executeCommand() // Output: Applying Chorus effect.
+invoker.undoCommand()    // Output: Removing Chorus effect.
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# The Command interface
+class Command:
+    def execute(self):
+        pass
+
+    def undo(self):
+        pass
+
+# The Receiver
+class GuitarEffect:
+    def __init__(self, effect_name):
+        self.effect_name = effect_name
+
+    def apply_effect(self):
+        print(f"Applying {self.effect_name} effect.")
+
+    def remove_effect(self):
+        print(f"Removing {self.effect_name} effect.")
+
+# The Concrete Command
+class ApplyEffectCommand(Command):
+    def __init__(self, guitar_effect):
+        self.guitar_effect = guitar_effect
+
+    def execute(self):
+        self.guitar_effect.apply_effect()
+
+    def undo(self):
+        self.guitar_effect.remove_effect()
+
+# The Invoker
+class GuitarEffectInvoker:
+    def __init__(self):
+        self.command = None
+
+    def set_command(self, command):
+        self.command = command
+
+    def execute_command(self):
+        self.command.execute()
+
+    def undo_command(self):
+        self.command.undo()
+
+# Client
+chorus = GuitarEffect("Chorus")
+apply_chorus_command = ApplyEffectCommand(chorus)
+
+invoker = GuitarEffectInvoker()
+invoker.set_command(apply_chorus_command)
+
+invoker.execute_command()  # Output: Applying Chorus effect.
+invoker.undo_command()     # Output: Removing Chorus effect.
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Summary
+
+The Command pattern encapsulates a request as an object, thereby letting you parameterize clients with different requests, queue or log requests, and support undoable operations. It promotes loose coupling between objects by separating the request's sender from its receiver.
