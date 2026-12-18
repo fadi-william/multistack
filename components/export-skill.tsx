@@ -77,7 +77,7 @@ export function ExportSkill({ page, tracks }: ExportSkillProps) {
       const name = `multistack-${page.track}-${page.slug}`.slice(0, 64).replace(/-+$/, '');
       const description = `${page.title} in ${langList}, side by side. ${page.description} Use when writing, reviewing or translating ${page.title.toLowerCase()} code between these languages.`;
       const body = pageData ? referenceFile(pageData, picked) : `# ${page.title}\n\nLoading…\n`;
-      return { name, files: `${name}/SKILL.md`, skillMd: frontmatter(name, description) + '\n' + body };
+      return { name, files: `${name}.zip · SKILL.md`, skillMd: frontmatter(name, description) + '\n' + body };
     }
     if (scope === 'track') {
       const name = `multistack-${track.slug}`;
@@ -86,7 +86,7 @@ export function ExportSkill({ page, tracks }: ExportSkillProps) {
       const body = `# Multistack · ${track.title}\n\nCross-language reference for ${langList}. Each file explains one topic and shows the equivalent code in every language listed. Open only the file you need.\n\n${index}\n`;
       return {
         name,
-        files: `${name}/ · SKILL.md + ${track.pages.length} reference files`,
+        files: `${name}.zip · SKILL.md + ${track.pages.length} reference files`,
         skillMd: frontmatter(name, description) + '\n' + body,
       };
     }
@@ -98,7 +98,7 @@ export function ExportSkill({ page, tracks }: ExportSkillProps) {
     const body = `# Multistack\n\nCross-language reference for ${langList}. Each file explains one topic and shows the equivalent code in every language listed. Open only the file you need.\n\n${index}\n`;
     return {
       name,
-      files: `${name}/ · SKILL.md + ${totalPages} reference files`,
+      files: `${name}.zip · SKILL.md + ${totalPages} reference files`,
       skillMd: frontmatter(name, description) + '\n' + body,
     };
   }, [scope, page, pageData, picked, langList, track, tracks, totalPages]);
@@ -240,7 +240,7 @@ export function ExportSkill({ page, tracks }: ExportSkillProps) {
 
           <div className="mt-5 mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h3 className="text-sm font-semibold">Preview</h3>
-            <span className="font-mono text-xs break-all text-fd-muted-foreground">{skill.files}</span>
+            <span className="font-mono text-xs break-words text-fd-muted-foreground">{skill.files}</span>
           </div>
           <pre className="max-h-64 overflow-auto rounded-xl border bg-fd-muted p-4 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">
             {skill.skillMd}
@@ -251,15 +251,15 @@ export function ExportSkill({ page, tracks }: ExportSkillProps) {
               type="button"
               onClick={download}
               disabled={status === 'working' || (scope === 'page' && !pageData)}
-              className="inline-flex min-h-11 grow items-center justify-center gap-2 rounded-xl bg-fd-primary px-4 text-sm font-semibold text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 sm:grow-0"
+              className="inline-flex min-h-11 grow items-center justify-center gap-2 rounded-xl bg-fd-primary px-5 text-sm font-semibold whitespace-nowrap text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 sm:grow-0"
             >
               <Download className="size-4" aria-hidden />
-              {status === 'working' ? 'Preparing…' : `Download ${skill.name}.zip`}
+              {status === 'working' ? 'Preparing…' : 'Download .zip'}
             </button>
             <button
               type="button"
               onClick={copy}
-              className="inline-flex min-h-11 grow items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold hover:bg-fd-accent sm:grow-0"
+              className="inline-flex min-h-11 grow items-center justify-center gap-2 rounded-xl border px-5 text-sm font-semibold whitespace-nowrap hover:bg-fd-accent sm:grow-0"
             >
               {status === 'copied' ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
               {status === 'copied' ? 'Copied' : 'Copy SKILL.md'}
