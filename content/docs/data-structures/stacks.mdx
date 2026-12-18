@@ -1,0 +1,274 @@
+---
+title: "Stacks"
+description: "A stack is a linear data structure that follows the LIFO (Last-In, First-Out) principle. All insertions and deletions occur at the \"top\" of the stack, enabling constant-time operations."
+---
+
+A **stack** is a linear data structure that follows the **LIFO (Last-In, First-Out)** principle. All insertions and deletions occur at the "top" of the stack, enabling constant-time operations.
+
+Think of a stack of plates: you can only add or remove plates from the top.
+
+## Stack Operations
+
+<Mermaid chart={"graph LR\n    A[Empty Stack] --> B[Push A]\n    B --> C[Push B]\n    C --> D[Push C]\n    D --> E[Peek: C]\n    E --> F[Pop: C]\n    F --> G[Pop: B]\n    G --> H[Pop: A]\n    H --> I[Empty Stack]\n    \n    style A fill:#f9f9f9\n    style I fill:#f9f9f9\n    style E fill:#e8f5e8\n    style F fill:#ffe8e8\n    style G fill:#ffe8e8\n    style H fill:#ffe8e8"} />
+
+## Core Operations
+
+<Mermaid chart={"graph TD\n    A[Stack Operations] --> B[Push]\n    A --> C[Pop]\n    A --> D[Peek]\n    A --> E[isEmpty]\n    \n    B --> B1[Add to top]\n    C --> C1[Remove from top]\n    D --> D1[View top element]\n    E --> E1[Check if empty]\n    \n    style B fill:#c8e6c9\n    style C fill:#ffcdd2\n    style D fill:#e1f5fe\n    style E fill:#fff3e0"} />
+
+## Key Properties
+
+- **LIFO Access**: Last element added is first removed
+- **Single Access Point**: Only top element is accessible
+- **Constant Time**: All operations are O(1)
+
+## Applications
+
+<Mermaid chart={"graph TD\n    A[Stack Applications] --> B[Function Calls]\n    A --> C[Expression Evaluation]\n    A --> D[Undo Operations]\n    A --> E[Backtracking]\n    \n    B --> B1[Call Stack Management]\n    C --> C1[Infix/Postfix Conversion]\n    D --> D1[Text Editor Undo]\n    E --> E1[Maze Solving]\n    \n    style A fill:#e3f2fd\n    style B fill:#c8e6c9\n    style C fill:#fff3e0\n    style D fill:#f3e5f5\n    style E fill:#e8f5e8"} />
+
+## Time & Space Complexity
+
+| Operation | Time | Space | Description |
+|-----------|------|-------|-------------|
+| **push(item)** | O(1) | O(1) | Add to top |
+| **pop()** | O(1) | O(1) | Remove from top |
+| **peek()** | O(1) | O(1) | View top element |
+| **isEmpty()** | O(1) | O(1) | Check if empty |
+
+All operations are O(1) because they only access the top element. Overall space complexity is O(n) for n elements.
+
+## Implementation
+
+**Array-based**: Fixed/dynamic array with top pointer - good cache locality
+
+**Linked List**: Head as top - true dynamic sizing, pointer overhead
+
+**Built-ins**: Use language-provided implementations (queues, deques) for best performance
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+import java.util.Stack;
+
+Stack<String> stack = new Stack<>();
+stack.push("first");           // O(1)
+stack.push("second");          // O(1)
+String top = stack.peek();     // O(1)
+String popped = stack.pop();   // O(1)
+boolean empty = stack.isEmpty(); // O(1)
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+import java.util.Stack
+
+val stack = Stack<String>()
+stack.push("first")            // O(1)
+stack.push("second")           // O(1)
+val top = stack.peek()         // O(1)
+val popped = stack.pop()       // O(1)
+val empty = stack.isEmpty()    // O(1)
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+// npm install @datastructures-js/stack
+import { Stack } from '@datastructures-js/stack';
+
+const stack = new Stack<string>();
+stack.push("first");                 // O(1)
+stack.push("second");                // O(1)
+const top = stack.peek();            // O(1)
+const popped = stack.pop();          // O(1)
+const empty = stack.isEmpty();       // O(1)
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+// Deque provides efficient stack operations
+import 'package:collection/collection.dart';
+
+final stack = DoubleLinkedQueue<String>();
+stack.addLast("first");              // O(1)
+stack.addLast("second");             // O(1)
+String top = stack.last;             // O(1)
+String popped = stack.removeLast();  // O(1)
+bool empty = stack.isEmpty;          // O(1)
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+// Deque provides efficient stack operations
+import Collections
+
+var stack = Deque<String>()
+stack.append("first")                // O(1)
+stack.append("second")               // O(1)
+let top = stack.last                 // O(1)
+let popped = stack.removeLast()      // O(1)
+let empty = stack.isEmpty            // O(1)
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+# deque provides efficient stack operations
+from collections import deque
+
+stack = deque()
+stack.append("first")                # O(1)
+stack.append("second")               # O(1)
+top = stack[-1]                      # O(1)
+popped = stack.pop()                 # O(1)
+empty = len(stack) == 0              # O(1)
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Example: Balanced Parentheses
+
+Uses LIFO property to match opening/closing brackets. Push opening brackets, pop when finding closing brackets.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+public static boolean isBalanced(String s) {
+    Stack<Character> stack = new Stack<>();
+    for (char ch : s.toCharArray()) {
+        if (ch == '(' || ch == '[' || ch == '{') {
+            stack.push(ch);
+        } else if (ch == ')' || ch == ']' || ch == '}') {
+            if (stack.isEmpty()) return false;
+            char open = stack.pop();
+            if ((ch == ')' && open != '(') ||
+                (ch == ']' && open != '[') ||
+                (ch == '}' && open != '{')) {
+                return false;
+            }
+        }
+    }
+    return stack.isEmpty();
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+import java.util.Stack
+
+fun isBalanced(s: String): Boolean {
+    val stack = Stack<Char>()
+    val pairs = mapOf(')' to '(', ']' to '[', '}' to '{')
+    for (ch in s) {
+        when (ch) {
+            '(', '[', '{' -> stack.push(ch)
+            ')', ']', '}' -> {
+                if (stack.isEmpty() || stack.pop() != pairs[ch]) {
+                    return false
+                }
+            }
+        }
+    }
+    return stack.isEmpty()
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+import { Stack } from '@datastructures-js/stack';
+
+function isBalanced(s: string): boolean {
+    const stack = new Stack<string>();
+    const pairs: Record<string, string> = {')': '(', ']': '[', '}': '{'};
+    for (const ch of s) {
+        if (ch === '(' || ch === '[' || ch === '{') {
+            stack.push(ch);
+        } else if (ch === ')' || ch === ']' || ch === '}') {
+            if (stack.isEmpty() || stack.pop() !== pairs[ch]) {
+                return false;
+            }
+        }
+    }
+    return stack.isEmpty();
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+import 'package:collection/collection.dart';
+
+bool isBalanced(String s) {
+    final stack = DoubleLinkedQueue<String>();
+    Map<String, String> pairs = {')': '(', ']': '[', '}': '{'};
+    for (int i = 0; i < s.length; i++) {
+        String ch = s[i];
+        if (ch == '(' || ch == '[' || ch == '{') {
+            stack.addLast(ch);
+        } else if (ch == ')' || ch == ']' || ch == '}') {
+            if (stack.isEmpty || stack.removeLast() != pairs[ch]) {
+                return false;
+            }
+        }
+    }
+    return stack.isEmpty;
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+import Collections
+
+func isBalanced(_ s: String) -> Bool {
+    var stack = Deque<Character>()
+    let pairs: [Character: Character] = [')': '(', ']': '[', '}': '{']
+    for ch in s {
+        if ch == '(' || ch == '[' || ch == '{' {
+            stack.append(ch)
+        } else if ch == ')' || ch == ']' || ch == '}' {
+            if stack.isEmpty || stack.removeLast() != pairs[ch] {
+                return false
+            }
+        }
+    }
+    return stack.isEmpty
+}
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+from collections import deque
+
+def is_balanced(s: str) -> bool:
+    pairs = {')':'(', ']':'[', '}':'{'}
+    stack = deque()
+    for ch in s:
+        if ch in '([{':
+            stack.append(ch)
+        elif ch in ')]}':
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+    return not stack
+```
+
+</CodeTab>
+</CodeTabs>

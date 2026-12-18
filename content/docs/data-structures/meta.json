@@ -1,0 +1,20 @@
+{
+  "title": "Data Structures & Algorithms",
+  "pages": [
+    "introduction",
+    "big-o",
+    "arrays-and-lists",
+    "hash-tables",
+    "linked-lists",
+    "stacks",
+    "queues",
+    "sets",
+    "tuples",
+    "trees",
+    "graphs",
+    "recursion",
+    "dynamic-programming",
+    "sorting",
+    "searching"
+  ]
+}

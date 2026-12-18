@@ -1,0 +1,147 @@
+---
+title: "Abstract Classes"
+description: "An abstract class is a class that cannot be instantiated directly and contains one or more abstract methods (without implementations) that must be implemented by subclasses."
+---
+
+An **abstract class** is a class that cannot be instantiated directly and contains one or more **abstract methods** (without implementations) that must be implemented by subclasses. Abstract classes provide both **concrete methods** (with implementations) and **abstract method declarations**, creating a template that subclasses must complete.
+
+Abstract classes bridge the gap between interfaces (no implementation) and concrete classes (complete implementation), following the principle of **"code what you know, abstract what varies"**.
+
+## Abstract Class Structure
+
+<Mermaid chart={"graph TD\n    A[Abstract Class] --> B[Concrete Methods]\n    A --> C[Abstract Methods]\n    \n    B --> D[\"Implemented logic<br/>Shared by all subclasses\"]\n    C --> E[\"Method signatures only<br/>Must be implemented\"]\n    \n    style A fill:#e3f2fd\n    style B fill:#c8e6c9\n    style C fill:#ffcdd2"} />
+
+## Inheritance and Implementation
+
+<Mermaid chart={"graph TD\n    A[Abstract Instrument] --> B[Guitar]\n    A --> C[Piano]\n    \n    A --> D[\"tune() - concrete\"]\n    A --> E[\"play() - abstract\"]\n    \n    B --> F[\"Inherits tune()\"]\n    B --> G[\"Implements play()\"]\n    \n    C --> H[\"Inherits tune()\"]\n    C --> I[\"Implements play()\"]\n    \n    style A fill:#e3f2fd\n    style D fill:#c8e6c9\n    style E fill:#ffcdd2\n    style F fill:#c8e6c9\n    style H fill:#c8e6c9\n    style G fill:#fff3e0\n    style I fill:#fff3e0"} />
+
+## When to Use Abstract Classes
+
+Abstract classes are ideal when you have:
+
+- **Shared functionality** that should be implemented once
+- **Specialized behavior** that must vary between subclasses
+- **Clear hierarchical relationships** between related concepts
+
+## Language Examples
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+public abstract class Instrument {
+    public abstract void play();
+
+    public void tune() {
+        System.out.println("Tuning the instrument!");
+    }
+}
+
+public class Guitar extends Instrument {
+    @Override
+    public void play() {
+        System.out.println("Strumming the guitar!");
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+abstract class Instrument {
+    abstract fun play()
+
+    fun tune() {
+        println("Tuning the instrument!")
+    }
+}
+
+class Guitar : Instrument() {
+    override fun play() {
+        println("Strumming the guitar!")
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+abstract class Instrument {
+    abstract play(): void;
+
+    tune(): void {
+        console.log("Tuning the instrument!");
+    }
+}
+
+class Guitar extends Instrument {
+    play(): void {
+        console.log("Strumming the guitar!");
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+abstract class Instrument {
+    void play();
+
+    void tune() {
+        print("Tuning the instrument!");
+    }
+}
+
+class Guitar extends Instrument {
+    @override
+    void play() {
+        print("Strumming the guitar!");
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+class Instrument {
+    func play() {
+        fatalError("This method must be overridden")
+    }
+
+    func tune() {
+        print("Tuning the instrument!")
+    }
+}
+
+class Guitar: Instrument {
+    override func play() {
+        print("Strumming the guitar!")
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+from abc import ABC, abstractmethod
+
+class Instrument(ABC):
+    @abstractmethod
+    def play(self):
+        pass
+
+    def tune(self):
+        print("Tuning the instrument!")
+
+class Guitar(Instrument):
+    def play(self):
+        print("Strumming the guitar!")
+```
+
+</CodeTab>
+</CodeTabs>

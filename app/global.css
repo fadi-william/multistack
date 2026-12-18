@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --color-fd-background: #fbfaff;
+  --color-fd-foreground: #17131f;
+  --color-fd-muted: #f1edf9;
+  --color-fd-muted-foreground: #5c5670;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #17131f;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #17131f;
+  --color-fd-border: #e8e4f2;
+  --color-fd-primary: #5b21b6;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #f1edf9;
+  --color-fd-secondary-foreground: #17131f;
+  --color-fd-accent: #efe9fc;
+  --color-fd-accent-foreground: #4c1d95;
+  --color-fd-ring: #7c3aed;
+}
+
+.dark {
+  --color-fd-background: #100d17;
+  --color-fd-foreground: #ece8f6;
+  --color-fd-muted: #1c1828;
+  --color-fd-muted-foreground: #a9a1c2;
+  --color-fd-popover: #17131f;
+  --color-fd-popover-foreground: #ece8f6;
+  --color-fd-card: #16121f;
+  --color-fd-card-foreground: #ece8f6;
+  --color-fd-border: #2a2438;
+  --color-fd-primary: #c4b5fd;
+  --color-fd-primary-foreground: #1b1030;
+  --color-fd-secondary: #221d31;
+  --color-fd-secondary-foreground: #ece8f6;
+  --color-fd-accent: #261f3a;
+  --color-fd-accent-foreground: #ddd3fe;
+  --color-fd-ring: #a78bfa;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+.prose :where(h1, h2, h3, h4):not(:where(.not-prose *)),
+h1.ms-title {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+}
+
+/* Code blocks inside language tabs sit flush in the tab card. */
+.ms-codetab-panel > figure,
+.ms-codetab-panel > div > figure {
+  margin-block: 0.75rem;
+}
+
+.ms-noscroll {
+  scrollbar-width: none;
+}
+.ms-noscroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

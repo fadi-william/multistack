@@ -1,0 +1,15 @@
+{
+  "title": "Object-Oriented Programming",
+  "pages": [
+    "introduction",
+    "classes",
+    "string-representation",
+    "inheritance",
+    "interfaces",
+    "abstract-classes",
+    "polymorphism",
+    "equality",
+    "comparison",
+    "getters-and-setters"
+  ]
+}

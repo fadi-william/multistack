@@ -1,0 +1,446 @@
+---
+title: "Control Flow"
+description: "Control flow determines how your program executes code. It allows programs to make decisions, repeat actions, and choose different paths based on conditions."
+---
+
+Control flow determines how your program executes code. It allows programs to make decisions, repeat actions, and choose different paths based on conditions.
+
+<Mermaid chart={"graph TD\n    A[Control Flow Types] --> B[Conditional Statements]\n    A --> C[Switch Statements]\n    A --> D[Loops]\n    \n    B --> B1[if/else<br/>Make decisions based on conditions]\n    C --> C1[switch/match<br/>Choose between multiple options]\n    D --> D1[for loops<br/>Repeat known number of times]\n    D --> D2[while loops<br/>Repeat while condition is true]\n    D --> D3[do-while loops<br/>Execute at least once, then repeat]\n\n    style A fill:#e8f5e8\n    style B fill:#e3f2fd\n    style C fill:#e3f2fd\n    style D fill:#e3f2fd\n    style B1 fill:#c8e6c9\n    style C1 fill:#c8e6c9\n    style D1 fill:#fff3e0\n    style D2 fill:#fff3e0\n    style D3 fill:#fff3e0"} />
+
+There are three main types of control flow:
+
+## 1. Conditional Statements (if/else)
+
+Make decisions based on conditions. If a condition is true, do one thing; otherwise, do something else.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+int budget = 500;
+
+if (budget >= 1000) {
+    System.out.println("High-end guitar");
+} else if (budget >= 500) {
+    System.out.println("Intermediate guitar");
+} else {
+    System.out.println("Beginner guitar");
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+val budget = 500
+
+if (budget >= 1000) {
+    println("High-end guitar")
+} else if (budget >= 500) {
+    println("Intermediate guitar")
+} else {
+    println("Beginner guitar")
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+const budget = 500;
+
+if (budget >= 1000) {
+    console.log("High-end guitar");
+} else if (budget >= 500) {
+    console.log("Intermediate guitar");
+} else {
+    console.log("Beginner guitar");
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+int budget = 500;
+
+if (budget >= 1000) {
+    print("High-end guitar");
+} else if (budget >= 500) {
+    print("Intermediate guitar");
+} else {
+    print("Beginner guitar");
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+let budget = 500
+
+if budget >= 1000 {
+    print("High-end guitar")
+} else if budget >= 500 {
+    print("Intermediate guitar")
+} else {
+    print("Beginner guitar")
+}
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+budget = 500
+
+if budget >= 1000:
+    print("High-end guitar")
+elif budget >= 500:
+    print("Intermediate guitar")
+else:
+    print("Beginner guitar")
+```
+
+</CodeTab>
+</CodeTabs>
+
+## 2. Switch Statements
+
+Choose between multiple options based on a single value. More efficient than long if-else chains.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+int budget = 500;
+
+switch (budget) {
+    case 1000:
+        System.out.println("High-end guitar");
+        break;
+    case 500:
+        System.out.println("Intermediate guitar");
+        break;
+    default:
+        System.out.println("Beginner guitar");
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+val budget = 500
+
+when (budget) {
+    1000 -> println("High-end guitar")
+    500 -> println("Intermediate guitar")
+    else -> println("Beginner guitar")
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+const budget = 500;
+
+switch (budget) {
+    case 1000:
+        console.log("High-end guitar");
+        break;
+    case 500:
+        console.log("Intermediate guitar");
+        break;
+    default:
+        console.log("Beginner guitar");
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+int budget = 500;
+
+switch (budget) {
+    case 1000:
+        print("High-end guitar");
+        break;
+    case 500:
+        print("Intermediate guitar");
+        break;
+    default:
+        print("Beginner guitar");
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+let budget = 500
+
+switch budget {
+    case 1000:
+        print("High-end guitar")
+    case 500:
+        print("Intermediate guitar")
+    default:
+        print("Beginner guitar")
+}
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+budget = 500
+
+match budget:
+    case 1000:
+        print("High-end guitar")
+    case 500:
+        print("Intermediate guitar")
+    case _:
+        print("Beginner guitar")
+```
+
+</CodeTab>
+</CodeTabs>
+
+## 3. Loops
+
+Repeat code multiple times. Three main types:
+
+### For Loops
+Repeat a specific number of times or iterate through collections.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+String[] items = {"A", "B", "C"};
+
+for (int i = 0; i < items.length; i++) {
+    System.out.println(items[i]);
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+val items = listOf("A", "B", "C")
+
+for (item in items) {
+    println(item)
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+const items = ["A", "B", "C"];
+
+for (let i = 0; i < items.length; i++) {
+    console.log(items[i]);
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+List<String> items = ["A", "B", "C"];
+
+for (int i = 0; i < items.length; i++) {
+    print(items[i]);
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+let items = ["A", "B", "C"]
+
+for i in 0..<items.count {
+    print(items[i])
+}
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+items = ["A", "B", "C"]
+
+for item in items:
+    print(item)
+```
+
+</CodeTab>
+</CodeTabs>
+
+### While Loops
+Repeat while a condition is true.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+int count = 0;
+
+while (count < 3) {
+    System.out.println("Count: " + count);
+    count++;
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+var count = 0
+
+while (count < 3) {
+    println("Count: $count")
+    count++
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+let count = 0;
+
+while (count < 3) {
+    console.log("Count: " + count);
+    count++;
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+int count = 0;
+
+while (count < 3) {
+    print("Count: $count");
+    count++;
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+var count = 0
+
+while count < 3 {
+    print("Count: \(count)")
+    count += 1
+}
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+count = 0
+
+while count < 3:
+    print(f"Count: {count}")
+    count += 1
+```
+
+</CodeTab>
+</CodeTabs>
+
+### Do-While Loops
+Execute at least once, then repeat while condition is true.
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+int count = 0;
+
+do {
+    System.out.println("Count: " + count);
+    count++;
+} while (count < 3);
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+var count = 0
+
+do {
+    println("Count: $count")
+    count++
+} while (count < 3)
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+let count = 0;
+
+do {
+    console.log("Count: " + count);
+    count++;
+} while (count < 3);
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+int count = 0;
+
+do {
+    print("Count: $count");
+    count++;
+} while (count < 3);
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+var count = 0
+
+repeat {
+    print("Count: \(count)")
+    count += 1
+} while count < 3
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+count = 0
+
+while True:
+    print(f"Count: {count}")
+    count += 1
+    if count >= 3:
+        break
+```
+
+</CodeTab>
+</CodeTabs>
+
+### Loop Control
+- `break`: Exit the loop immediately
+- `continue`: Skip to next iteration

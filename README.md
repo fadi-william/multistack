@@ -1,45 +1,75 @@
 # Multistack
 
-A comprehensive programming reference covering fundamental concepts across multiple languages. Compare syntax and implementations side-by-side in Python, JavaScript, Java, C#, and more.
+A programming reference that compares the same concept side by side in **Java, Kotlin, TypeScript, Dart, Swift and Python**, from variables to design patterns and concurrency.
+
+Live site: <https://multistack.fadiwilliam.com>
 
 ## Topics
 
-- **Basics** - Variables, types, operators, control flow, functions
-- **Object-Oriented Programming** - Classes, inheritance, interfaces, polymorphism
-- **Data Structures & Algorithms** - Arrays, linked lists, trees, graphs, sorting, searching
-- **Design Patterns** - Creational, structural, and behavioral patterns
-- **Concurrency** - Threads, synchronization, async programming
+- **Basics**: variables, types, comments, operators, control flow, functions
+- **Object-Oriented Programming**: classes, inheritance, interfaces, polymorphism, equality
+- **Data Structures & Algorithms**: Big O, collections, trees, graphs, recursion, sorting, searching
+- **Design Patterns**: creational, structural and behavioral patterns
+- **Concurrency**: threads, synchronization, concurrent collections, async programming
 
-## Local Development
+## Features
 
-### Prerequisites
+- **Synced language tabs**: pick a language once and every example on the site follows; the choice is remembered.
+- **Compare two**: read two languages side by side.
+- **Search** across every page, code included (<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd>).
+- **Export as Agent Skill**: download a page, a track or the whole site as a `SKILL.md` folder for Claude and other AI agents, limited to the languages you choose.
+- `llms.txt`, `llms-full.txt` and per-page Markdown for AI tools.
+- Light and dark themes, responsive down to phone width.
 
-- Python 3.10+
+## Local development
 
-### Setup
-
-```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Start development server
-mkdocs serve
-```
-
-The site will be available at `http://127.0.0.1:8000`
-
-### Build
+Requires Node.js 22+.
 
 ```bash
-mkdocs build
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # static site in ./out
+npm start          # serve ./out locally
+npm run types:check
 ```
 
-The static site will be generated in the `site/` directory.
+## Writing content
+
+Pages live in `content/docs/<track>/<page>.mdx`; each track's `meta.json` sets its title and page order.
+
+Show the same code in several languages with `<CodeTabs>`. Leave a blank line around the code fence:
+
+````mdx
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+final var name = "Fadi";
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+val name = "Fadi"
+```
+
+</CodeTab>
+</CodeTabs>
+````
+
+Supported `lang` values: `java`, `kotlin`, `typescript`, `dart`, `swift`, `python`.
+
+Diagrams use Mermaid:
+
+```mdx
+<Mermaid chart={"graph TD\n  A[Start] --> B[End]"} />
+```
+
+## Stack
+
+[Next.js](https://nextjs.org) (static export) with [Fumadocs](https://fumadocs.dev), deployed to GitHub Pages by `.github/workflows/deploy.yml`. Old MkDocs URLs such as `/1_basics/variable_declaration/` redirect to their new pages.
 
 ## License
 
-This project is licensed under [CC BY 4.0](LICENSE) - you're free to share and adapt the content with attribution.
+Content is licensed under [CC BY 4.0](LICENSE): you're free to share and adapt it with attribution.

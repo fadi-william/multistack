@@ -1,0 +1,126 @@
+---
+title: "Interfaces"
+description: "An interface is a contract that defines method signatures that implementing classes must provide."
+---
+
+An **interface** is a contract that defines method signatures that implementing classes must provide. It specifies **what** operations a class must support without defining **how** they should be implemented, enabling **polymorphism** and loose coupling.
+
+Think of interfaces as job descriptions—they define required skills without specifying implementation details. For example, a "Playable" interface might require a `play()` method, but doesn't care whether it's implemented by a guitar, piano, or violin.
+
+## Interface Definition
+
+An interface defines the contract that classes must follow:
+
+<Mermaid chart={"graph LR\n    A[\"Interface\"] --> B[\"Method Signatures\"]\n    B --> C[\"play()\"]\n    B --> D[\"stop()\"]\n    B --> E[\"getVolume()\"]\n    \n    style A fill:#e3f2fd\n    style B fill:#c8e6c9"} />
+
+## Implementation by Classes
+
+Different classes can implement the same interface with their own specific behavior:
+
+<Mermaid chart={"graph TD\n    A[\"Playable Interface\"] --> B[\"Guitar Class\"]\n    A --> C[\"Piano Class\"]\n    A --> D[\"Violin Class\"]\n    \n    B --> E[\"Guitar.play()<br/>Strumming strings\"]\n    C --> F[\"Piano.play()<br/>Pressing keys\"]\n    D --> G[\"Violin.play()<br/>Bowing strings\"]\n    \n    style A fill:#e3f2fd\n    style E fill:#fff3e0\n    style F fill:#fff3e0\n    style G fill:#fff3e0"} />
+
+## Polymorphic Usage
+
+Client code can work with any class that implements the interface:
+
+<Mermaid chart={"graph LR\n    A[\"Client Code\"] --> B[\"Uses Playable interface\"]\n    B --> C[\"Polymorphic behavior\"]\n    C --> D[\"Same method call<br/>Different implementations\"]\n    \n    style A fill:#e8f5e8\n    style C fill:#c8e6c9"} />
+
+This creates **loose coupling**—you can add new instruments or modify existing ones without changing client code, as long as they implement the same interface contract.
+
+## Language Examples
+
+<CodeTabs>
+<CodeTab lang="java">
+
+```java
+public interface Playable {
+    void play();
+}
+
+public class Guitar implements Playable {
+    @Override
+    public void play() {
+        System.out.println("Strumming the guitar!");
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="kotlin">
+
+```kotlin
+interface Playable {
+    fun play()
+}
+
+class Guitar : Playable {
+    override fun play() {
+        println("Strumming the guitar!")
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="typescript">
+
+```typescript
+interface Playable {
+    play(): void;
+}
+
+class Guitar implements Playable {
+    play(): void {
+        console.log("Strumming the guitar!");
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="dart">
+
+```dart
+abstract class Playable {
+    void play();
+}
+
+class Guitar implements Playable {
+    @override
+    void play() {
+        print("Strumming the guitar!");
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="swift">
+
+```swift
+protocol Playable {
+    func play()
+}
+
+class Guitar: Playable {
+    func play() {
+        print("Strumming the guitar!")
+    }
+}
+```
+
+</CodeTab>
+<CodeTab lang="python">
+
+```python
+from abc import ABC, abstractmethod
+
+class Playable(ABC):
+    @abstractmethod
+    def play(self):
+        pass
+
+class Guitar(Playable):
+    def play(self):
+        print("Strumming the guitar!")
+```
+
+</CodeTab>
+</CodeTabs>

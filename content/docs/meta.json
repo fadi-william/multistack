@@ -1,0 +1,10 @@
+{
+  "pages": [
+    "index",
+    "basics",
+    "oop",
+    "data-structures",
+    "design-patterns",
+    "concurrency"
+  ]
+}
