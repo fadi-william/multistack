@@ -9,6 +9,7 @@
     "types:check": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "cn": "^0.5.2",
     "fumadocs-core": "17.0.2",
     "fumadocs-mdx": "16.1.5",
